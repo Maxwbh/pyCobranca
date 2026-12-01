@@ -2,6 +2,17 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Corrigido
+
+- **Procedência e licença dos logos empacotados.** O `NOTICE.md` que vai no pacote ao lado dos
+  logos registrava 18 dos 19 arquivos — o do Inter (077) entrou na 1.1.1 sem linha na tabela de
+  origem e licença. Passa a constar: *Logo do banco Inter (2023).svg*, do Wikimedia Commons, em
+  domínio público (`PD-textlogo`). E os logos do Ailos (085) e do HSBC (399), cópias byte a byte
+  de um projeto sob licença MIT, eram distribuídos sem o aviso de copyright e de permissão que a
+  MIT exige junto das cópias; o texto agora está no mesmo arquivo. Nenhum logo mudou.
+
 ## [1.1.2] - 2026-10-01
 
 ### Alterado

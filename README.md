@@ -259,6 +259,7 @@ tem posição.
 | Banco (CNAB 400) | Mora | Multa | Desc. 1º | Desc. 2º | IOF | Abat. |
 |---|:--:|:--:|:--:|:--:|:--:|:--:|
 | Santander (033) | ✅ | ✅ | ✅ | 📅² | ✅ | ✅ |
+| Inter (077) | ✅ | ✅ | ✅ | — | — | — |
 | Bradesco (237) | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Sicoob (756) | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Banrisul (041) | ✅ | ✅ | ✅ | — | ✅ | ✅ |
@@ -392,17 +393,22 @@ Funcionalidade por banco (✅ = disponível/validado):
 | 745 | Citibank | ✅ | ✅ |  |  |  | ✅ |
 | 748 | Sicredi | ✅ |  | ✅ | ✅ |  | ✅ |
 | 756 | Sicoob | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Σ 19** | | **19** | **13** | **7** | **15** | **7** | **18** |
+| **Σ 19** | | **19** | **14** | **7** | **16** | **7** | **19** |
 
 - **Boleto** — código de barras (44 pos.), linha digitável e PDF.
-- **Rem. 400 / Rem. 240** — remessa CNAB validada **byte a byte** contra vetores de referência.
+- **Rem. 400 / Rem. 240** — remessa CNAB conferida **byte a byte** contra fixture. Na maioria dos
+  bancos a fixture é vetor de referência; Inter e Safra não têm implementação de referência e
+  conferem campo a campo contra o manual (a do Inter também passou no validador do próprio
+  banco), e Banco do Nordeste, CrediSIS, BRB, Santander 240 e Sicoob 400 conferem pelo invariante
+  do formato. Procedência de cada uma em
+  [`docs/17-compatibilidade.md`](docs/17-compatibilidade.md).
 - **Retorno** — parser validado contra arquivo `.RET` **real**, exceto o Inter, cuja fixture foi
   montada a partir do manual; o leitor auto-detecta 240/400 pelo cabeçalho e também processa
   layouts compatíveis dos demais bancos.
 - **PIX** — Bolepix (BR Code + QR no PDF + segmento PIX na remessa).
-- **Logo** — logo empacotado via `logo_do_banco("NNN")`, em alta resolução com transparência
-  (18 dos 19 bancos; marca do banco, uso nominativo — origem e licença por arquivo em
-  [`render/logos/NOTICE.md`](pycobranca/render/logos/NOTICE.md)).
+- **Logo** — logo empacotado via `logo_do_banco("NNN")` para os 19 bancos: 17 em alta resolução
+  com transparência, Ailos e HSBC em 150×40. Marca do banco, uso nominativo — origem e licença
+  por arquivo em [`render/logos/NOTICE.md`](pycobranca/render/logos/NOTICE.md).
 - ¹ BRB usa formato de remessa **DCB proprietário**.
 - ² Unicred (240) reaproveita integralmente o layout do Sicredi, **inclusive o código `748`** no
   arquivo — comportamento confirmado pelo vetor de referência, não uma troca acidental.

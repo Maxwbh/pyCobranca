@@ -1,12 +1,13 @@
 """CNAB — geração de remessa no padrão FEBRABAN.
 
-Validado **byte a byte** contra vetores de referência para os mesmos dados de
-entrada. Layouts implementados:
+Conferido **byte a byte** contra fixture para os mesmos dados de entrada — na
+maioria dos bancos, vetor de referência; a procedência de cada fixture está em
+``docs/17-compatibilidade.md``. Layouts implementados:
 
 - **CNAB 400** — Itaú (341), Bradesco (237), Banco do Brasil (001),
   Santander (033), Sicoob (756), Unicred (136), Banrisul (041),
   Banco do Nordeste (004), Banco de Brasília/BRB (070, formato DCB),
-  Citibank (745), CrediSIS (097) e C6 (336).
+  Citibank (745), CrediSIS (097), C6 (336), Inter (077) e Safra (422).
 - **CNAB 240** — Ailos (085), Banco do Brasil (001), Caixa (104),
   Santander (033), Sicoob (756), Sicredi (748) e Unicred (136).
 """
