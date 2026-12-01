@@ -176,3 +176,229 @@ def test_a_pagina_do_banco_lista_todo_campo_com_regra_declarada() -> None:
                 if rotulo not in tabela and campo not in tabela:
                     faltando.append(f"{pagina.name}: sem linha para {campo!r} ({rotulo!r})")
     assert faltando == [], "\n".join(faltando)
+
+
+# --------------------------------------------------------------------------- #
+# Tabelas de bancos
+# --------------------------------------------------------------------------- #
+#
+# As tabelas por banco derivavam cada uma para um lado. A de encargos CNAB 400
+# do README tinha 13 linhas e faltava o Inter; a mesma tabela em docs/06-cnab.md
+# também tinha 13 e faltava o Safra — que a legenda dali ainda dizia "só emitir
+# boleto". Os totais da matriz do README contavam 13 remessas 400, 15 retornos e
+# 18 logos, quando as próprias linhas logo acima somavam 14, 16 e 19. Nenhum
+# teste lia essas tabelas, então nada acusava. Agora todas são conferidas contra
+# o código: quem decide o que cada banco faz é o pacote, não a lembrança de quem
+# editou a tabela por último.
+
+README = RAIZ / "README.md"
+LOGOS = RAIZ / "pycobranca" / "render" / "logos"
+
+#: Remessa que grava no header o código de **outro** banco, por desenho: a do
+#: Unicred 240 é a do Sicredi sem alteração, inclusive o ``748`` (nota ² da
+#: matriz do README). Para saber a que banco ela atende, vale o nome da classe.
+_REMESSA_COM_CODIGO_DE_OUTRO_BANCO = {"RemessaUnicred240": "136"}
+
+
+def _bancos_com_remessa(formato: str) -> set[str]:
+    """Códigos com classe ``Remessa*<formato>`` exportada — as variantes PIX não contam à parte."""
+    import pycobranca.cnab as cnab
+
+    codigos = set()
+    for nome in cnab.__all__:
+        if nome.startswith("Remessa") and nome.endswith(formato):
+            classe = getattr(cnab, nome)
+            codigo = _REMESSA_COM_CODIGO_DE_OUTRO_BANCO.get(nome)
+            codigos.add(codigo or classe.__new__(classe).cod_banco())
+    return codigos
+
+
+def _bancos_com_retorno_proprio() -> set[str]:
+    from pycobranca.cnab.retorno.cnab240 import LAYOUTS_240
+    from pycobranca.cnab.retorno.cnab400 import LAYOUTS_400
+
+    return (set(LAYOUTS_400) | set(LAYOUTS_240)) - {"default"}
+
+
+def _verdade() -> dict[str, set[str]]:
+    """O que cada coluna das matrizes deveria marcar, segundo o código."""
+    todos = {banco.codigo for banco in _bancos()}
+    return {
+        "boleto": todos,
+        "pix": {banco.codigo for banco in _bancos() if banco.suporta_pix},
+        "400": _bancos_com_remessa("400"),
+        "240": _bancos_com_remessa("240"),
+        "retorno": _bancos_com_retorno_proprio(),
+        "logo": {p.stem for p in LOGOS.glob("*.png")},
+    }
+
+
+#: Cabeçalho de coluna das matrizes → chave de :func:`_verdade`.
+_COLUNAS = {
+    "Boleto": "boleto",
+    "PIX": "pix",
+    "Rem. 400": "400",
+    "Remessa 400": "400",
+    "Rem. 240": "240",
+    "Remessa 240": "240",
+    "Retorno": "retorno",
+    "Logo": "logo",
+}
+
+
+def _celulas(linha: str) -> list[str]:
+    return [c.strip() for c in linha.strip().strip("|").split("|")]
+
+
+def _matriz(texto: str, inicio: str) -> tuple[dict[str, set[str]], dict[str, int]]:
+    """Lê a matriz de bancos que começa na linha ``inicio``.
+
+    Devolve, por coluna, os códigos marcados com ✅ e, se houver linha **Σ**, o
+    total que ela declara.
+    """
+    linhas = texto.splitlines()
+    i = next(n for n, linha in enumerate(linhas) if linha.startswith(inicio))
+    cabecalho = _celulas(linhas[i])
+    marcados: dict[str, set[str]] = {}
+    totais: dict[str, int] = {}
+    for linha in linhas[i + 2 :]:
+        if not linha.startswith("|"):
+            break
+        celulas = _celulas(linha)
+        for titulo, valor in zip(cabecalho, celulas, strict=True):
+            chave = _COLUNAS.get(titulo)
+            if chave is None:
+                continue
+            if celulas[0].startswith("**Σ"):
+                totais[chave] = int(valor.strip("*"))
+            elif "✅" in valor:
+                marcados.setdefault(chave, set()).add(celulas[0])
+    return marcados, totais
+
+
+@pytest.mark.parametrize(
+    ("pagina", "inicio"),
+    [(README, "| Cód. | Banco |"), (DOCS / "05-bancos-suportados.md", "| Código | Banco |")],
+    ids=["README", "05-bancos-suportados"],
+)
+def test_a_matriz_de_bancos_bate_com_o_codigo(pagina: Path, inicio: str) -> None:
+    marcados, _ = _matriz(pagina.read_text(encoding="utf-8"), inicio)
+    verdade = _verdade()
+    divergentes = []
+    for chave, codigos in marcados.items():
+        if codigos != verdade[chave]:
+            sobra, falta = sorted(codigos - verdade[chave]), sorted(verdade[chave] - codigos)
+            divergentes.append(f"coluna {chave!r}: marcado sem ter {sobra}, falta marcar {falta}")
+    assert divergentes == [], f"{pagina.name}:\n" + "\n".join(divergentes)
+
+
+def test_os_totais_da_matriz_do_readme_somam_as_linhas() -> None:
+    """A linha Σ é escrita à mão; as linhas acima dela, conferidas contra o código."""
+    marcados, totais = _matriz(README.read_text(encoding="utf-8"), "| Cód. | Banco |")
+    errados = {
+        coluna: (declarado, len(marcados.get(coluna, ())))
+        for coluna, declarado in totais.items()
+        if declarado != len(marcados.get(coluna, ()))
+    }
+    assert errados == {}, f"Σ declarado × contado nas linhas: {errados}"
+
+
+def test_os_totais_da_pagina_de_bancos_batem_com_o_codigo() -> None:
+    texto = (DOCS / "05-bancos-suportados.md").read_text(encoding="utf-8")
+    rotulos = {
+        "boleto": "boleto",
+        "PIX": "pix",
+        "remessa 400": "400",
+        "remessa 240": "240",
+        "layout de retorno": "retorno",
+    }
+    frase = re.compile(r"\*\*(\d+)\*\*\s+com\s+(" + "|".join(rotulos) + ")")
+    declarados = {rotulos[rotulo]: int(numero) for numero, rotulo in frase.findall(texto)}
+    verdade = {chave: len(codigos) for chave, codigos in _verdade().items()}
+    errados = {k: (v, verdade[k]) for k, v in declarados.items() if v != verdade[k]}
+    assert len(declarados) == 5, f"frase de totais não encontrada inteira: {declarados}"
+    assert errados == {}, f"total declarado × código: {errados}"
+
+
+@pytest.mark.parametrize("pagina", [README, DOCS / "06-cnab.md"], ids=["README", "06-cnab"])
+@pytest.mark.parametrize("formato", ["400", "240"])
+def test_a_tabela_de_encargos_lista_todo_banco_com_remessa(pagina: Path, formato: str) -> None:
+    """Banco fora da tabela de encargos é banco cujo suporte a juros e multa ninguém sabe."""
+    texto = pagina.read_text(encoding="utf-8")
+    inicio = f"| Banco (CNAB {formato}) |"
+    linhas = texto.splitlines()
+    i = next(n for n, linha in enumerate(linhas) if linha.startswith(inicio))
+    listados = set()
+    for linha in linhas[i + 2 :]:
+        if not linha.startswith("|"):
+            break
+        listados.update(re.findall(r"\((\d{3})\)", _celulas(linha)[0]))
+    esperado = _bancos_com_remessa(formato)
+    assert listados == esperado, (
+        f"{pagina.name}, encargos CNAB {formato}: falta {sorted(esperado - listados)}, "
+        f"sobra {sorted(listados - esperado)}"
+    )
+
+
+@pytest.mark.parametrize("pagina", [README, DOCS / "06-cnab.md"], ids=["README", "06-cnab"])
+def test_quem_so_emite_boleto_e_quem_nao_tem_remessa(pagina: Path) -> None:
+    """A legenda das tabelas de encargos chegou a dizer que o Safra só emitia boleto."""
+    linha = next(
+        linha
+        for linha in pagina.read_text(encoding="utf-8").splitlines()
+        if "só emitem boleto" in linha
+    )
+    citados = set(re.findall(r"\((\d{3})\)", linha))
+    sem_remessa = _verdade()["boleto"] - _bancos_com_remessa("400") - _bancos_com_remessa("240")
+    assert citados == sem_remessa, (
+        f"{pagina.name}: a legenda cita {sorted(citados)}, sem remessa são {sorted(sem_remessa)}"
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Licença dos logos empacotados
+# --------------------------------------------------------------------------- #
+#
+# O logo do Inter entrou no pacote sem linha na tabela de origem e licença:
+# 19 arquivos distribuídos, 18 com procedência registrada. E os dois arquivos
+# de origem MIT seguiam sem o aviso de copyright que a MIT exige junto das
+# cópias. O NOTICE.md vai no wheel ao lado dos PNG — é ali que a procedência
+# tem de estar.
+
+
+def _secao(texto: str, titulo: str) -> str:
+    inicio = texto.index(f"## {titulo}")
+    fim = texto.find("\n## ", inicio + 1)
+    return texto[inicio : fim if fim != -1 else None]
+
+
+def test_todo_logo_empacotado_tem_origem_e_licenca_registradas() -> None:
+    texto = (LOGOS / "NOTICE.md").read_text(encoding="utf-8")
+    arquivos = {p.stem for p in LOGOS.glob("*.png")}
+
+    tabela = {}
+    for linha in _secao(texto, "Bancos incluídos").splitlines():
+        if re.match(r"\|\s*\d{3}\s*\|", linha):
+            celulas = _celulas(linha)
+            tabela[celulas[0]] = celulas[-1]
+    assert set(tabela) == arquivos, (
+        f"tabela de licenças: falta {sorted(arquivos - set(tabela))}, "
+        f"sobra {sorted(set(tabela) - arquivos)}"
+    )
+    sem_licenca = [codigo for codigo, licenca in tabela.items() if not licenca]
+    assert sem_licenca == [], f"linha sem licença declarada: {sem_licenca}"
+
+    citados = re.findall(r"`(\d{3})`", _secao(texto, "Fonte dos arquivos"))
+    assert sorted(citados) == sorted(arquivos), "cada arquivo em exatamente uma origem"
+
+
+def test_os_logos_de_origem_mit_levam_o_aviso_da_mit() -> None:
+    texto = (LOGOS / "NOTICE.md").read_text(encoding="utf-8")
+    mit = sorted(
+        c for c, licenca in re.findall(r"^\|\s*(\d{3})\s*\|.*\|\s*(MIT)\s*\|$", texto, re.M)
+    )
+    assert mit, "nenhum arquivo MIT na tabela — o teste perdeu o alvo"
+    assert (
+        "Copyright (c)" in texto
+        and "The above copyright notice and this permission notice" in texto
+    ), f"arquivos {mit} são MIT e o aviso de copyright e permissão não está no NOTICE.md"

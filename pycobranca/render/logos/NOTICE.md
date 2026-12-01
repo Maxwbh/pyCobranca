@@ -25,7 +25,9 @@ concede direitos sobre as **marcas**, que permanecem de seus titulares):
   Renderizados em PNG a 600 px de largura a partir dos SVGs em Domínio Público (logotipos
   abaixo do limiar de originalidade / `PD-textlogo`).
 - **[laravel-boleto](https://github.com/eduardokum/laravel-boleto)** (diretório
-  `logos/`, **licença MIT**): `085`, `399`. A licença MIT cobre o código do projeto.
+  `logos/`, **licença MIT**): `085`, `399`. Os dois arquivos são cópia byte a byte dos de
+  lá, e a MIT exige que o aviso de copyright e de permissão acompanhe as cópias — o texto
+  está reproduzido [no fim deste arquivo](#aviso-mit-dos-arquivos-085-e-399).
 - **Coleção [Bancos-em-SVG](https://github.com/Tgentil/Bancos-em-SVG)** (SVGs
   rasterizados em alta resolução com transparência): `070`, `097`, `237`, `422`. O
   repositório de origem **não declara licença**; os arquivos foram fornecidos pelo
@@ -42,6 +44,7 @@ concede direitos sobre as **marcas**, que permanecem de seus titulares):
 | 033 | Santander | Wikimedia Commons (`Banco Santander Logotipo.svg`) | Domínio Público |
 | 041 | Banrisul | Wikimedia Commons (`Banrisul Logo (2022).svg`) | Domínio Público |
 | 070 | BRB | Bancos-em-SVG (`brb-logo-nome.svg`) | sem licença declarada na origem |
+| 077 | Banco Inter | Wikimedia Commons (`Logo do banco Inter (2023).svg`) | Domínio Público |
 | 085 | Ailos | laravel-boleto | MIT |
 | 097 | CrediSIS | Bancos-em-SVG (`credisis-nome.svg`) | sem licença declarada na origem |
 | 104 | Caixa Econômica Federal | Wikimedia Commons (`Caixa Econômica Federal logo 1997.svg`) | Domínio Público |
@@ -67,3 +70,33 @@ cada um tem motivo:
 
 Os dois pixelam quando o boleto é impresso. Não produzem caixa opaca: o cabeçalho do boleto é
 branco, e a faixa de marca (`tema`) não carrega o logo do banco.
+
+## Aviso MIT dos arquivos `085` e `399`
+
+`085.png` e `399.png` vêm do projeto laravel-boleto, distribuído sob a licença abaixo,
+reproduzida sem alteração. Ela cobre os **arquivos**; os logotipos continuam marcas dos
+respectivos bancos.
+
+```text
+MIT License
+
+Copyright (c) 2016 Eduardo Gusmão (https://github.com/eduardokum)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
