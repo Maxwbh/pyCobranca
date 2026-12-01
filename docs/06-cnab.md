@@ -231,12 +231,15 @@ O `Pagamento` sempre aceita os campos; eles entram no arquivo onde o layout tem 
 | Banco do Brasil (001) | ✅ | 📝¹ | ✅ | — | ✅ | ✅ |
 | Citibank (745) | ✅ | — | ✅ | ✅ | ✅ | ✅ |
 | BRB/Brasília (070) | ✅ | — | ✅ | — | — | ✅ |
+| Safra (422) | ✅ | 🔀⁵ | ✅ | — | ✅ | 🔀⁵ |
 
 Legenda: ✅ campo posicional na remessa · — sem campo no layout · **Desc. 3º** apenas no CNAB 240.
 📝¹ Itaú/BB (400): multa vai por **instrução** (código), não como percentual posicional.
 📅² Santander (400): 2º desconto só a **data**. ³ CrediSIS: 1º desconto **sem** campo de data.
 ⁴ Ailos (240): segmento R (multa + 2º/3º desconto) emitido só quando há multa.
-Banestes (021), HSBC (399) e Safra (422) só emitem boleto (sem remessa CNAB).
+🔀⁵ Safra (400): multa e abatimento **dividem** as posições 206–218 — a multa vai só em
+percentual, exige o código 16 na 1ª instrução e não convive com abatimento no mesmo título.
+Banestes (021) e HSBC (399) só emitem boleto (sem remessa CNAB).
 
 O **Inter (077)** aceita multa e juros em **valor fixo ou percentual**, escolhidos por um código
 próprio, e desconto em valor fixo ou percentual do nominal — cada um com data limite obrigatória.
