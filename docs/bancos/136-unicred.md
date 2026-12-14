@@ -88,3 +88,20 @@ tecnologia) — a classe
 `RemessaUnicred240` herda de `RemessaSicredi240` sem alterações. Consulte
 [`748-sicredi.md`](748-sicredi.md) para a composição de header de arquivo/lote, segmentos
 P/Q/R e trailers (versão de arquivo `081`, de lote `040`, espécie `03`).
+
+## Retorno CNAB 400 — motivo da ocorrência
+
+**Layout:** `LAYOUTS_400["136"]` em [`pycobranca/cnab/retorno/cnab400.py`](../../pycobranca/cnab/retorno/cnab400.py).
+
+| Campo | Posições | Formato |
+|---|:--:|---|
+| Motivo da ocorrência | 319–326 | um código de 2 ou 3 dígitos (complemento do movimento) — sai como **texto** |
+
+Conforme o *Layout de Retorno de Boletos – CNAB 400 posições* da Unicred do Brasil. A tabela de
+complementos vai até o 149, então o campo não é lido em pares. Fonte e seção em [`fontes-oficiais.md`](fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).
+
+!!! warning "Mapa nunca exercitado por arquivo real"
+    A fixture `CNAB400UNICRED.RET` é um retorno do Banco do Brasil e é lida com o mapa `001`. O
+    mapa `136` só foi conferido contra o manual. O manual põe a data de crédito em 176–181 e a de
+    liquidação em 111–116; o mapa lê `data_credito` de 111–116 — não alterado, pendente de um
+    retorno real.

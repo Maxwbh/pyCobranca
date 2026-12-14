@@ -249,7 +249,9 @@ serializa pelo contrato REST precisa passar `banco=retorno.codigo_banco` a
     A v2.2 listava só quatro códigos. A V9 acrescentou os três de alteração — e dois deles caíam
     justamente em cima de códigos FEBRABAN de sentido oposto.
 
-O motivo da rejeição vem em texto livre nas posições **241–380**, quando a ocorrência é `03`.
+| Campo | Posições | Formato |
+|---|:--:|---|
+| Motivo da ocorrência | 241–380 | texto livre da rejeição, quando a ocorrência é `03` — sai como **texto** |
 
 !!! warning "A fixture do retorno foi montada a partir do manual"
     Não há arquivo de retorno real do Inter aqui: a fixture foi construída posição a posição

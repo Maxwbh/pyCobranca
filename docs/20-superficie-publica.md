@@ -215,7 +215,8 @@ reconhecível levanta `RetornoInvalido`.
 **`RegistroRetorno`** traz 43 campos por título — `nosso_numero`, `codigo_ocorrencia`,
 `motivo_ocorrencia`, `data_liquidacao`, `data_credito`, `valor_titulo`, `valor_recebido`,
 `juros_mora`, `valor_tarifa`, `desconto`, `valor_abatimento`, `banco_recebedor`, além dos campos
-PIX (`tipo_chave_dict`, `codigo_chave_dict`, `txid`) — e `.to_dict()`.
+PIX (`tipo_chave_dict`, `codigo_chave_dict`, `txid`) — e `.to_dict()`. O `motivo_ocorrencia` é
+`list[str]` ou `str`, conforme o banco — ver [06 — Motivo da ocorrência](06-cnab.md#motivo-da-ocorrencia).
 
 **16 dos 19 bancos** têm layout de retorno próprio (14 em 400, 5 em 240, com sobreposição); os
 demais — Banestes (021), HSBC (399) e Citibank (745) — caem no layout de reserva, que lê o arquivo

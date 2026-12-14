@@ -151,7 +151,7 @@ oferece:
 - **Serializadores** engine → schemas da API: `boleto_para_api(banco)` (→ `{"bank", "data"}` com
   `BoletoData`), `pagamento_para_api(pagamento)` (→ `Pagamento`), `remessa_para_api(remessa)` (→
   `RemessaRequest`) e `retorno_item_para_api(registro, layout="400", banco=None)` (→ `RetornoItem`, com valores
-  em centavos convertidos para reais e a ocorrência traduzida).
+  em centavos convertidos para reais, a ocorrência traduzida e os códigos do motivo em `motivos`).
 - **`boleto_de_api(payload)`** e **`tema_de_api(data)`** — o caminho de volta, contrato → engine.
 - **`valida_contrato(dados, schema)`** — validador leve (obrigatórios, tipos, `enum`, itens de
   array via `$ref`) contra o contrato vendorizado.

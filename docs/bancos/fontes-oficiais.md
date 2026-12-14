@@ -68,10 +68,9 @@ documento que traz a identificação do banco.
 | BRB (070) | *BRB Cobrança — Manual e Leiautes* v077 (maio/2017) | [BRCobrança](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/BRB/BRB%20Cobran%C3%A7a%20%20-%20Manual%20e%20Leiautes%20-%20Maio2017%20%28vers%C3%A3o%20077%29.xls) | Abas *Leiaute Retorno* e *Exemplo Retorno*, 365–394 | Confere: motivo de rejeição em texto livre de 30 posições — o exemplo traz "CEP inválido". |
 
 **Banco do Brasil (001), sem alteração.** A faixa 87–88 foi conferida contra o CBR643
-(convênios de 7 posições, jul/2023, campo 14 e nota 05) por outra frente de trabalho sobre o
-mesmo tema; daqui o portal do BB recusou o download automatizado, e o documento não foi
-relido. Segundo essa conferência, a faixa traz a natureza do recebimento e, no comando 03, o
-motivo da recusa.
+(convênios de 7 posições, jul/2023, campo 14 e nota 05): traz a natureza do recebimento e, no
+comando 03, o motivo da recusa. O documento não está arquivado aqui, porque o portal do BB recusa
+download automatizado.
 
 ## Regra de preenchimento
 
