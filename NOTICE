@@ -17,7 +17,7 @@ livre, e a assinatura pode ser usada sem alteração para indicar que um
 projeto é mantido ou apoiado pela M&S — "um projeto M&S do Brasil" ou "com
 apoio da M&S do Brasil" — quando for verdade. Os demais usos dependem de
 autorização: contato@msbrasil.inf.br. Condições completas e os arquivos da
-assinatura em docs/images/marca/NOTICE.md.
+assinatura em https://github.com/Maxwbh/pyCobranca/blob/main/docs/images/marca/NOTICE.md
 
 Este arquivo é informativo e não altera os termos da licença.
 
@@ -66,7 +66,7 @@ visual identity. Naming the company in text is free, and the signature may be
 used unaltered to state that a project is maintained or supported by M&S — "um
 projeto M&S do Brasil" / "com apoio da M&S do Brasil" — where that is true. Any
 other use requires permission: contato@msbrasil.inf.br. Full terms and the
-signature files: docs/images/marca/NOTICE.md.
+signature files: https://github.com/Maxwbh/pyCobranca/blob/main/docs/images/marca/NOTICE.md
 
 PyCobrança is an independent implementation. The normative sources for the
 rules it implements are the official manuals: FEBRABAN CNAB 240/400 layouts,
