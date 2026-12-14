@@ -427,7 +427,9 @@ def retorno_item_para_api(
     schema ``RetornoItem`` (visão curada do retorno da API).
 
     Os valores monetários crus (centavos) viram ``float`` em reais e
-    ``motivo_ocorrencia`` vira o rótulo legível da ocorrência.
+    ``motivo_ocorrencia`` vira o rótulo legível da ocorrência — "Entrada
+    rejeitada", não o porquê. Os códigos do porquê, lidos do arquivo, saem em
+    ``motivos`` (ver :func:`_motivos`).
 
     **Informe ``banco``** — é o ``codigo_banco`` do :class:`Retorno` que trouxe o
     registro. Há banco que redefine códigos do CNAB 400, e o sentido se inverte:
@@ -449,8 +451,23 @@ def retorno_item_para_api(
         "valor_tarifa": _valor_centavos(registro.valor_tarifa),
         "codigo_ocorrencia": registro.codigo_ocorrencia or None,
         "motivo_ocorrencia": descreve_ocorrencia(registro.codigo_ocorrencia, layout, banco),
+        "motivos": _motivos(registro.motivo_ocorrencia),
     }
     return _sem_nulos(dados)
+
+
+def _motivos(motivo: list[str] | str | None) -> list[str] | None:
+    """Códigos do motivo como o banco gravou, para o campo ``motivos``.
+
+    Sempre lista — a faixa lida crua vira lista de um elemento. Itens em branco ou
+    só de zeros saem: na liquidação, o Sicoob grava ``"00"`` e o Safra ``"000"``,
+    que não são motivo. Sem nenhum código, ``None``, e a chave é omitida.
+    """
+    if motivo is None:
+        return None
+    itens = [motivo] if isinstance(motivo, str) else motivo
+    codigos = [c for c in itens if c.strip() and set(c.strip()) != {"0"}]
+    return codigos or None
 
 
 # --------------------------------------------------------------------------- #

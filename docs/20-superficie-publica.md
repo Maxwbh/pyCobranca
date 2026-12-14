@@ -215,7 +215,8 @@ reconhecível levanta `RetornoInvalido`.
 **`RegistroRetorno`** traz 43 campos por título — `nosso_numero`, `codigo_ocorrencia`,
 `motivo_ocorrencia`, `data_liquidacao`, `data_credito`, `valor_titulo`, `valor_recebido`,
 `juros_mora`, `valor_tarifa`, `desconto`, `valor_abatimento`, `banco_recebedor`, além dos campos
-PIX (`tipo_chave_dict`, `codigo_chave_dict`, `txid`) — e `.to_dict()`.
+PIX (`tipo_chave_dict`, `codigo_chave_dict`, `txid`) — e `.to_dict()`. O `motivo_ocorrencia` é
+`list[str]` ou `str`, conforme o banco — ver [06 — Motivo da ocorrência](06-cnab.md#motivo-da-ocorrencia).
 
 **16 dos 19 bancos** têm layout de retorno próprio (14 em 400, 5 em 240, com sobreposição); os
 demais — Banestes (021), HSBC (399) e Citibank (745) — caem no layout de reserva, que lê o arquivo
@@ -256,7 +257,7 @@ inventar o formato do payload nem repetir a validação.
 | `tema_de_api(data)` | extrai o tema visual do payload |
 | `pagamento_para_api(pagamento)` | `Pagamento` → `dict` |
 | `remessa_para_api(remessa)` | remessa → `dict` |
-|  `retorno_item_para_api(registro, layout="400", banco=None)` | `RegistroRetorno` → `dict` |
+|  `retorno_item_para_api(registro, layout="400", banco=None)` | `RegistroRetorno` → `dict` — `motivo_ocorrencia` é o rótulo da ocorrência; os códigos do motivo saem em `motivos` |
 | `openapi_de(paths, *, info, servers, schemas)` | `dict` | documento OpenAPI com **seus paths** e os schemas daqui |
 | `valida_contrato(dados, schema)` | valida contra o schema; levanta `ErroDeContrato` |
 | `CONTRATO` | o documento OpenAPI 3.0, como `dict` |

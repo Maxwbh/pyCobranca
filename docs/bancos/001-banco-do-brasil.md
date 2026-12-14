@@ -102,3 +102,20 @@ geração determinística.
 **Nosso número (módulo 11 BB por convênio):** convênio de 7 dígitos → 10 posições sem DV;
 convênios de 4/6 dígitos → 7/5 posições + DV `{10: "X"}`. **DV agência/conta** módulo 11
 `{10: "X"}`.
+
+## Retorno CNAB 400 — motivo da ocorrência
+
+**Layout:** `LAYOUTS_400["001"]` em [`pycobranca/cnab/retorno/cnab400.py`](../../pycobranca/cnab/retorno/cnab400.py).
+
+| Campo | Posições | Formato |
+|---|:--:|---|
+| Motivo da ocorrência | 087–088 | códigos de 2 posições; os que valem zero são descartados — sai como **lista** |
+
+Segundo o CBR643 (convênios de 7 posições, jul/2023, campo 14 e nota 05), a faixa traz a
+natureza do recebimento e, no comando 03, o motivo da recusa. O documento não foi relido aqui: o
+portal do BB recusa download automatizado. Fonte e seção em [`fontes-oficiais.md`](fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).
+
+!!! warning "Retorno do BB ainda não conferido inteiro"
+    A fixture `CNAB400UNICRED.RET` é um retorno do **Banco do Brasil** (header `001BANCO DO BRASIL`)
+    de uma central Unicred. Lida com este mapa, ela devolve o nosso número como `'01'` — os
+    dígitos estão em 41–62, onde o mapa não olha. Fica pendente até o CBR643 ser conferido.

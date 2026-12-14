@@ -151,7 +151,7 @@ oferece:
 - **Serializadores** engine → schemas da API: `boleto_para_api(banco)` (→ `{"bank", "data"}` com
   `BoletoData`), `pagamento_para_api(pagamento)` (→ `Pagamento`), `remessa_para_api(remessa)` (→
   `RemessaRequest`) e `retorno_item_para_api(registro, layout="400", banco=None)` (→ `RetornoItem`, com valores
-  em centavos convertidos para reais e a ocorrência traduzida).
+  em centavos convertidos para reais, a ocorrência traduzida e os códigos do motivo em `motivos`).
 - **`boleto_de_api(payload)`** e **`tema_de_api(data)`** — o caminho de volta, contrato → engine.
 - **`valida_contrato(dados, schema)`** — validador leve (obrigatórios, tipos, `enum`, itens de
   array via `$ref`) contra o contrato vendorizado.
@@ -336,6 +336,9 @@ itens = [
 ]
 # {'nosso_numero': '00000011', 'valor_titulo': 40.0, 'valor_pago': 37.9,
 #  'codigo_ocorrencia': '06', 'motivo_ocorrencia': 'Liquidação normal', ...}
+# numa rejeição, os códigos do porquê vêm à parte:
+# {'codigo_ocorrencia': '03', 'motivo_ocorrencia': 'Entrada rejeitada',
+#  'motivos': ['03', '15'], ...}
 ```
 
 > **Passe `banco=retorno.codigo_banco`.** Há banco que redefine códigos do CNAB 400, e o
@@ -347,6 +350,32 @@ itens = [
 > O mesmo vale para o Inter, em três códigos: `07` (cancelado, não liquidação parcial),
 > `15` (alteração de valor, não liquidação em cartório) e `16` (alteração de valor e
 > vencimento, não instrução de protesto).
+
+#### `motivo_ocorrencia` × `motivos`
+
+São campos diferentes, e o nome do primeiro engana:
+
+| Campo | O que traz | Exemplo |
+|---|---|---|
+| `motivo_ocorrencia` | o **rótulo da ocorrência** — *o que* aconteceu | `"Entrada rejeitada"` |
+| `motivos` | os **códigos do motivo** lidos do arquivo — *por que* aconteceu | `["03", "15"]` |
+
+`motivos` segue estas regras:
+
+- é sempre lista de texto, com os códigos **como o banco gravou** — sem tradução;
+- o banco que grava o motivo num campo só, sem divisão em códigos, vira lista de um elemento;
+- itens em branco ou só de zeros saem: na liquidação, o Sicoob grava `"00"` e o Safra `"000"`,
+  e nenhum dos dois é motivo;
+- sem nenhum código, a chave é **omitida**.
+
+O significado dos códigos depende do banco e, no CNAB 240, também da ocorrência — na rejeição é
+o erro, na liquidação é o canal, na baixa é a razão. Por isso a biblioteca não os traduz: a
+tabela de cada banco está no manual dele, citado em
+[`docs/bancos/fontes-oficiais.md`](bancos/fontes-oficiais.md).
+
+> **Vindo do BRCobrança?** Lá, `motivo_ocorrencia` era a lista de códigos do motivo. Aqui, no
+> `RetornoItem`, é o rótulo da ocorrência, e a lista está em `motivos`. No `RegistroRetorno` —
+> o retorno cru, antes do contrato — `motivo_ocorrencia` continua sendo os códigos lidos.
 
 ## Caminho de volta: `boleto_de_api`
 

@@ -89,3 +89,21 @@ Estrutura do arquivo (CRLF, maiúsculas sem acentos):
 
 **Código da carteira:** carteira `51` → `I`; caso contrário, mapeado por emissão do boleto
 (`1`/`2`) e carteira (`21`/`41`) → `1`/`2`/`4`/`5`.
+
+## Retorno CNAB 400 — motivo da ocorrência
+
+**Layout:** `LAYOUTS_400["004"]` em [`pycobranca/cnab/retorno/cnab400.py`](../../pycobranca/cnab/retorno/cnab400.py).
+
+| Campo | Posições | Formato |
+|---|:--:|---|
+| Motivo da ocorrência | 280–394 | tabela de bandeiras: cada `1` marca um erro (280 = erro 01 … 356 = erro 77); só em registro **rejeitado** — sai como **lista** |
+| Data de crédito | — | não mapeada |
+
+Conforme o *Novo Manual Leiaute CNAB 400* v2.0 (15/07/2011), notas 7 e 8. O registro rejeitado
+volta com o código do serviço original acrescido de 50 (`51` = entrada rejeitada); em qualquer
+outra ocorrência o motivo sai vazio. Na liquidação, a faixa pode trazer outro conteúdo — a fixture
+real tem `1`s em 298–300 que não são erro.
+
+A **data de crédito não é devolvida**: o mapa lia 147–152, que o manual define como vencimento. O
+manual anterior diz que 296–301 "poderão conter" a data de crédito na liquidação, mas a fixture
+real traz `001110` ali, que não é data. Fonte e seção em [`fontes-oficiais.md`](fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).
