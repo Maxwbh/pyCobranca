@@ -1,0 +1,30 @@
+# Fim de linha LF em todo arquivo de texto, em qualquer sistema.
+#
+# Sem esta regra, um checkout no Windows com `core.autocrlf=true` converte o
+# texto para CRLF, e o pacote construído ali sai com CRLF nos .py, no METADATA e
+# no NOTICE — o conteúdo é o mesmo, mas os bytes não. A 1.1.3 foi publicada
+# assim: 92 arquivos diferentes do build feito em Linux, só pelo fim de linha.
+* text=auto eol=lf
+
+# Arquivos bancários são preservados byte a byte, sem conversão nenhuma.
+#
+# O CNAB usa CRLF, e as fixtures de remessa são comparadas byte a byte com o que
+# a biblioteca gera: convertidas para LF, deixariam de ser o arquivo do banco.
+# Os retornos e extratos também ficam como chegaram — há retorno com CRLF e
+# retorno com LF, e os dois precisam continuar sendo lidos.
+*.rem -text
+*.REM -text
+*.ret -text
+*.RET -text
+*.ofx -text
+*.OFX -text
+
+# Binários.
+*.png binary
+*.gif binary
+*.ico binary
+*.jpg binary
+*.pdf binary
+*.xls binary
+*.xlsx binary
+*.zip binary
