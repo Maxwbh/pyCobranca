@@ -139,7 +139,9 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "data_credito": (295, 300),  # 296-301
         "sequencial": (394, 399),  # 395-400
     },
-    "341": {  # Itaú
+    # Itaú — motivo conferido com "Layout de Arquivos – CNAB 400" (jan/2017), nota 20:
+    # até quatro códigos de erro de 2 posições em 378-385. Demais campos não conferidos.
+    "341": {
         "codigo_registro": (0, 0),
         "agencia_com_dv": (17, 20),
         "cedente_com_dv": (23, 28),
@@ -164,7 +166,9 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "motivo_ocorrencia": (377, 384, "chunk2"),
         "sequencial": (394, 399),
     },
-    "237": {  # Bradesco
+    # Bradesco — motivo conferido com o Manual de Procedimentos 4008.524.0121, versão 11:
+    # até cinco motivos de 2 posições em 319-328. Demais campos não conferidos.
+    "237": {
         "codigo_registro": (0, 0),
         "carteira": (21, 23),
         "agencia_sem_dv": (24, 28),
@@ -214,7 +218,10 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "outros_recebimento": (279, 291),
         "sequencial": (394, 399),
     },
-    "033": {  # Santander (inclui campos PIX)
+    # Santander (inclui campos PIX) — motivo conferido com o H7800, "Layout de Cobrança
+    # 353/400 posições", v2.38 (out/2026) e v2.33 (jun/2024), nota 31. Demais campos não
+    # conferidos.
+    "033": {
         "codigo_registro": (0, 0),
         "tipo_chave_dict": (1, 1),
         "codigo_chave_dict": (2, 78),
@@ -225,7 +232,8 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "carteira": (107, 107),
         "codigo_ocorrencia": (108, 109),
         "data_ocorrencia": (110, 115),
-        "motivo_ocorrencia": (136, 145, "chunk2"),
+        # três códigos de erro de 3 posições: 137-139, 140-142, 143-145; 146 reservada
+        "motivo_ocorrencia": (136, 144, "chunk3"),
         "data_vencimento": (146, 151),
         "valor_titulo": (152, 164),
         "banco_recebedor": (165, 167),
@@ -241,28 +249,43 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "data_credito": (295, 300),
         "sequencial": (394, 399),
     },
-    "004": {  # Banco do Nordeste
+    # Banco do Nordeste — "Novo Manual Leiaute CNAB 400" v2.0 (15/07/2011), notas 7 e 8,
+    # e o anterior "Padrão CNAB: Manual de instruções e geração dos arquivos", notas 5 e
+    # 6: arquivo-retorno, registro de transação. Conferido campo a campo; posições 1-based.
+    "004": {
         "codigo_registro": (0, 0),
-        "agencia_sem_dv": (17, 20),
-        "cedente_com_dv": (23, 30),
-        "nosso_numero": (62, 69),
-        "carteira": (107, 107),
-        "codigo_ocorrencia": (108, 109),
-        "data_ocorrencia": (110, 115),
-        "data_vencimento": (146, 151),
-        "valor_titulo": (152, 164),
-        "banco_recebedor": (165, 167),
-        "especie_documento": (173, 174),
-        "valor_tarifa": (175, 187),
-        "valor_abatimento": (227, 239),
-        "desconto": (240, 252),
-        "valor_recebido": (253, 265),
-        "juros_mora": (266, 278),
-        "data_credito": (146, 151),
-        "motivo_ocorrencia": (279, 393, "raw"),
+        "agencia_sem_dv": (17, 20),  # 018-021
+        "cedente_com_dv": (23, 30),  # 024-030 conta + 031 dígito
+        "nosso_numero": (62, 69),  # 063-069 + 070 dígito
+        "carteira": (107, 107),  # 108
+        "codigo_ocorrencia": (108, 109),  # 109-110 código de serviço (nota 5)
+        "data_ocorrencia": (110, 115),  # 111-116
+        "documento_numero": (116, 125),  # 117-126 seu número
+        "data_vencimento": (146, 151),  # 147-152
+        "valor_titulo": (152, 164),  # 153-165
+        "banco_recebedor": (165, 167),  # 166-168
+        "especie_documento": (173, 174),  # 174-175
+        "valor_tarifa": (175, 187),  # 176-188
+        "outras_despesas": (188, 200),  # 189-201
+        "juros_desconto": (201, 213),  # 202-214 juros de operações de desconto
+        "iof": (214, 226),  # 215-227 IOC de operações de seguro
+        "valor_abatimento": (227, 239),  # 228-240
+        "desconto": (240, 252),  # 241-253
+        "valor_recebido": (253, 265),  # 254-266
+        "juros_mora": (266, 278),  # 267-279
+        # 280-394 "Tabela de Erros": bandeira por posição, só em rejeição (nota 6).
+        # Sem data de crédito: o mapa lia 147-152, que é o vencimento. O manual diz
+        # que 296-301 "poderão conter" a data de crédito na liquidação, mas a
+        # fixture real liquidada traz "001110" ali — não é data. Fica sem mapa até
+        # um arquivo real confirmar a posição.
+        "motivo_ocorrencia": (279, 393, "bnb"),
         "sequencial": (394, 399),
     },
-    "041": {  # Banrisul
+    # Banrisul — motivo conferido com o "Leiaute CNAB 400 Posições Padrão Febraban com
+    # Código de Agência com 4 Dígitos", ed. 06-2 (jul/2015), item 3.6: posições 383-392,
+    # ocorrências 03, 16 e 18, códigos de 2 dígitos — lidos em pares. Demais campos não
+    # conferidos.
+    "041": {
         "codigo_registro": (0, 0),
         "agencia_sem_dv": (17, 20),
         "cedente_com_dv": (21, 29),
@@ -283,7 +306,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "juros_mora": (266, 278),
         "outros_recebimento": (279, 291),
         "data_credito": (295, 300),
-        "motivo_ocorrencia": (382, 391, "raw"),
+        "motivo_ocorrencia": (382, 391, "chunk2"),
         "sequencial": (394, 399),
     },
     "097": {  # CrediSIS
@@ -295,7 +318,10 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "data_credito": (175, 180),
         "sequencial": (394, 399),
     },
-    "336": {  # C6
+    # C6 — motivo conferido com o "Layout de Arquivos, Cobrança Bancária, Padrão CNAB
+    # 400" v2.7 (jul/2025), campo 143 e nota 13: código da recusa em 378-393, códigos
+    # de 4 dígitos. Demais campos não conferidos.
+    "336": {
         "codigo_registro": (0, 0),
         "cedente_com_dv": (17, 28),
         "documento_numero": (37, 61),
@@ -317,7 +343,11 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "motivo_ocorrencia": (377, 392, "chunk4"),
         "sequencial": (394, 399),
     },
-    "136": {  # Unicred
+    # Unicred — motivo conferido com o "Layout de Retorno de Boletos – CNAB 400
+    # posições" (Cobrança Web, Unicred do Brasil): complemento do movimento em
+    # 319-326, um código de 2 ou 3 dígitos. Demais campos não conferidos — o manual
+    # põe a data de crédito em 176-181 e a de liquidação em 111-116.
+    "136": {
         "codigo_registro": (0, 0),
         "agencia_sem_dv": (17, 20),
         "cedente_com_dv": (22, 30),
@@ -333,7 +363,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "desconto": (240, 252),
         "valor_recebido": (253, 265),
         "juros_mora": (266, 278),
-        "motivo_ocorrencia": (318, 325, "chunk2"),
+        "motivo_ocorrencia": (318, 325, "raw"),
         "sequencial": (394, 399),
     },
     "070": {  # Banco de Brasília / BRB (datas de 8 posições)
@@ -353,6 +383,8 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "valor_recebido": (257, 269),
         "outros_recebimento": (283, 295),
         "data_credito": (299, 306),
+        # BRB, "Manual e Leiautes" v077 (maio/2017), aba Leiaute Retorno: 365-394, motivo
+        # de rejeição em texto livre de 30 posições (o exemplo traz "CEP inválido").
         "motivo_ocorrencia": (364, 393, "raw"),
         "sequencial": (394, 399),
     },
@@ -384,11 +416,13 @@ def parse_cnab400(linhas: list[str], codigo_banco: str) -> list[RegistroRetorno]
         if linha[0] == "9":  # ignora o trailer: registro de controle, não é título
             continue
         registro = RegistroRetorno()
+        faixa_ocorrencia = layout.get("codigo_ocorrencia")
+        ocorrencia = extrai_campo(linha, faixa_ocorrencia) if faixa_ocorrencia else None
         for attr, faixa in layout.items():
             if attr == "motivo_ocorrencia":
                 inicio, fim, modo = faixa
                 bruto = linha[inicio : fim + 1]
-                setattr(registro, attr, transforma_motivo(bruto, modo))
+                setattr(registro, attr, transforma_motivo(bruto, modo, ocorrencia))
             else:
                 setattr(registro, attr, extrai_campo(linha, faixa))
         # Bradesco calcula a agência com DV a partir da agência sem DV (módulo 11).

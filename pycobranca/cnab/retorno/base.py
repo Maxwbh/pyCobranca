@@ -128,19 +128,45 @@ def _ruby_to_i(texto: str) -> int:
     return int(m.group(1)) if m else 0
 
 
-def transforma_motivo(bruto: str, modo: str) -> list[str] | str:
+def transforma_motivo(bruto: str, modo: str, ocorrencia: str | None = None) -> list[str] | str:
     """Aplica a transformação de ``motivo_ocorrencia`` conforme o banco.
 
     - ``"chunk2"``: blocos de 2, descarta vazios e ``"00"``.
+    - ``"chunk3"``: blocos de 3, descarta vazios e ``"000"``.
     - ``"chunk4"``: blocos de 4, descarta vazios e ``"0000"``.
     - ``"bb2"``: blocos de 2, descarta os que valem zero (regra do Banco do Brasil).
+    - ``"bnb"``: tabela de bandeiras do Banco do Nordeste — ver :func:`_bandeiras_bnb`.
     - ``"raw"``: retorna a string sem espaços das pontas (bancos sem lambda).
+
+    ``ocorrencia`` é o código de ocorrência do mesmo registro; só o modo ``"bnb"``
+    o usa, porque ali a faixa só é motivo quando o registro foi rejeitado.
     """
     if modo == "raw":
         return bruto.strip()
+    if modo == "bnb":
+        return _bandeiras_bnb(bruto, ocorrencia)
     if modo == "bb2":
         return [c for c in re.findall(r"..", bruto) if _ruby_to_i(c) != 0]
+    if modo == "chunk3":
+        return [c for c in re.findall(r".{3}", bruto) if c.strip() and c != "000"]
     if modo == "chunk4":
         return [c for c in re.findall(r".{4}", bruto) if c.strip() and c != "0000"]
     # chunk2 (padrão)
     return [c for c in re.findall(r".{2}", bruto) if c.strip() and c != "00"]
+
+
+def _bandeiras_bnb(bruto: str, ocorrencia: str | None) -> list[str]:
+    """Erros marcados na "Tabela de Erros" do retorno do Banco do Nordeste.
+
+    A faixa não guarda códigos: cada posição com ``"1"`` indica que o campo
+    correspondente está errado — a primeira posição é o erro 01, a segunda o 02,
+    e assim por diante (nota 6 do manual). Devolve esses números com 2 dígitos.
+
+    Só vale em registro **rejeitado**, que volta com o código do serviço original
+    acrescido de 50 (nota 5). Fora disso a faixa não é motivo: numa liquidação, a
+    observação do próprio registro avisa que 296–301 podem trazer a data de
+    crédito — lida como tabela, uma data viraria uma lista de erros.
+    """
+    if not (ocorrencia or "").isdigit() or int(ocorrencia) <= 50:
+        return []
+    return [f"{posicao:02d}" for posicao, valor in enumerate(bruto, start=1) if valor == "1"]

@@ -256,7 +256,7 @@ inventar o formato do payload nem repetir a validação.
 | `tema_de_api(data)` | extrai o tema visual do payload |
 | `pagamento_para_api(pagamento)` | `Pagamento` → `dict` |
 | `remessa_para_api(remessa)` | remessa → `dict` |
-|  `retorno_item_para_api(registro, layout="400", banco=None)` | `RegistroRetorno` → `dict` |
+|  `retorno_item_para_api(registro, layout="400", banco=None)` | `RegistroRetorno` → `dict` — `motivo_ocorrencia` é o rótulo da ocorrência; os códigos do motivo saem em `motivos` |
 | `openapi_de(paths, *, info, servers, schemas)` | `dict` | documento OpenAPI com **seus paths** e os schemas daqui |
 | `valida_contrato(dados, schema)` | valida contra o schema; levanta `ErroDeContrato` |
 | `CONTRATO` | o documento OpenAPI 3.0, como `dict` |

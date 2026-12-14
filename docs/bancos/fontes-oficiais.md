@@ -45,6 +45,34 @@ portal do banco ou via canal de homologação:
   IN RFB 2.229/2024** — não cobre CNPJ alfanumérico.
 - Citibank (745) — layout Citibank de cobrança 400 posições
 
+## Motivo da ocorrência no retorno CNAB — conferência de 14/12/2026
+
+Cada faixa de `motivo_ocorrencia` em `pycobranca/cnab/retorno/` foi conferida contra o registro
+de detalhe do retorno no manual do banco. Quando o site do banco recusou o download automatizado
+ou não publicava o leiaute — o PDF do portal do Banco do Nordeste é o manual do aplicativo S707,
+sem posições —, o documento veio dos diretórios que guardam os manuais dos próprios bancos nos
+projetos [laravel-boleto](https://github.com/eduardokum/laravel-boleto) (`manuais/`) e
+[BRCobrança](https://github.com/kivanio/brcobranca) (`docs/`, revisão `9e28ee2`). Só valeu o
+documento que traz a identificação do banco.
+
+| Banco | Documento | Onde | Seção | Resultado |
+|-------|-----------|------|-------|-----------|
+| Banco do Nordeste (004) | *Novo Manual Leiaute CNAB 400* v2.0 (15/07/2011) e o anterior *Padrão CNAB — Manual de instruções e geração dos arquivos* | [BRCobrança](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/BNB/Novo%20Manual%20Leiaute%20CNAB400%20v2%200.pdf) · laravel-boleto, `manuais/BNB/` | Registro de transação do retorno; v2.0 notas 7 e 8, anterior notas 5 e 6 | Faixa 280–394 certa, formato errado — é tabela de bandeiras, só em rejeição. Corrigido, com a data de crédito e os campos de valor do registro. |
+| Santander (033) — 240 | *H7815 — Layout Cobrança CNAB 240 posições*, v8.5 (fev/2026) e v2.9 (abr/2018) | [cms.santander.com.br](https://cms.santander.com.br/sites/WPS/documentos/arq-layout-de-arquivos-download-cob240ptbr/26-02-25_131410_h7815_layout_cobran%C3%A7a_cnab_240_posi%C3%A7%C3%B5es_padr%C3%A3o_santander_multibanco_fev_2026_v.8.5_%28portugu%C3%AAs%29.pdf) · laravel-boleto, `manuais/SANTANDER/` | Segmento T, 209–218; v8.5 notas 40-A e 40-C, v2.9 notas 41-A e 41-C | Faixa invertida no mapa. Corrigido. |
+| Santander (033) — 400 | *H7800 — Layout de Cobrança 353/400 posições*, v2.38 (out/2026) e v2.33 (jun/2024) | [cms.santander.com.br](https://cms.santander.com.br/sites/WPS/documentos/arq-layout-de-arquivos-download-cob400ptbr/26-11-06_133532_h7800_layout_de_cobranca_353_400_posicoes_v_2_38_out_2026_portugues.pdf) · laravel-boleto, `manuais/SANTANDER/` | Registro de detalhe do retorno, 137–145; nota 31 | Códigos de 3 posições lidos em pares. Corrigido. |
+| Unicred (136) | *Layout de Retorno de Boletos – CNAB 400 posições* (Cobrança Web, Unicred do Brasil) | laravel-boleto, `manuais/UNICRED/CNAB400/` | Complemento do movimento, 319–326 | Um código de 2 ou 3 dígitos, lido em pares. Corrigido. |
+| Itaú (341) | *Layout de Arquivos – CNAB 400* (jan/2017) | [download.itau.com.br](https://download.itau.com.br/bankline/layout_cobranca_400bytes_cnab_itau.pdf) | Registro de detalhe do retorno, 378–385; nota 20; tabela 1 | Confere. |
+| C6 Bank (336) | *Layout de Arquivos, Cobrança Bancária, Padrão CNAB 400*, v2.7 (jul/2025) | [cms-assets-p.c6bank.com.br](https://cms-assets-p.c6bank.com.br/uploads/manual-cnab.pdf) | Campo 143 (378–393); nota 13 | Confere. |
+| Bradesco (237) | *Manual de Procedimentos 4008.524.0121 — Troca de Arquivos, Cobrança Bradesco*, versão 11 | laravel-boleto, `manuais/BRADESCO/400_posicoes.pdf` | Motivos das ocorrências, 319–328 | Confere. |
+| Banrisul (041) | *Leiaute CNAB 400 Posições Padrão Febraban com Código de Agência com 4 Dígitos*, ed. 06-2 (jul/2015) | [BRCobrança](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/Banrisul/CobrancaEletronicaBanrisul_pdr400_vrs15072015_ed06-2.pdf) · laravel-boleto, `manuais/BANRISUL/` | Item 3.6 e registro do retorno, 383–392 | Faixa confere. Os códigos da tabela têm 2 dígitos; o manual não diz quantos cabem na faixa, e ela passou de crua a pares. |
+| BRB (070) | *BRB Cobrança — Manual e Leiautes* v077 (maio/2017) | [BRCobrança](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/BRB/BRB%20Cobran%C3%A7a%20%20-%20Manual%20e%20Leiautes%20-%20Maio2017%20%28vers%C3%A3o%20077%29.xls) | Abas *Leiaute Retorno* e *Exemplo Retorno*, 365–394 | Confere: motivo de rejeição em texto livre de 30 posições — o exemplo traz "CEP inválido". |
+
+**Banco do Brasil (001), sem alteração.** A faixa 87–88 foi conferida contra o CBR643
+(convênios de 7 posições, jul/2023, campo 14 e nota 05) por outra frente de trabalho sobre o
+mesmo tema; daqui o portal do BB recusou o download automatizado, e o documento não foi
+relido. Segundo essa conferência, a faixa traz a natureza do recebimento e, no comando 03, o
+motivo da recusa.
+
 ## Regra de preenchimento
 
 - Registrar no arquivo do banco a URL, a versão do manual e a data de consulta.
