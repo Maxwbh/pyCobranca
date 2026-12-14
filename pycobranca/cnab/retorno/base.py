@@ -132,6 +132,8 @@ def transforma_motivo(bruto: str, modo: str) -> list[str] | str:
     """Aplica a transformação de ``motivo_ocorrencia`` conforme o banco.
 
     - ``"chunk2"``: blocos de 2, descarta vazios e ``"00"``.
+    - ``"chunk3"``: trios do Santander, exceto espaços e zeros.
+    - ``"bnb"``: índices dos indicadores de erro ativos na recusa do BNB.
     - ``"chunk4"``: blocos de 4, descarta vazios e ``"0000"``.
     - ``"bb2"``: blocos de 2, descarta os que valem zero (regra do Banco do Brasil).
     - ``"raw"``: retorna a string sem espaços das pontas (bancos sem lambda).
@@ -140,7 +142,9 @@ def transforma_motivo(bruto: str, modo: str) -> list[str] | str:
         return bruto.strip()
     if modo == "bb2":
         return [c for c in re.findall(r"..", bruto) if _ruby_to_i(c) != 0]
-    if modo == "chunk4":
-        return [c for c in re.findall(r".{4}", bruto) if c.strip() and c != "0000"]
-    # chunk2 (padrão)
-    return [c for c in re.findall(r".{2}", bruto) if c.strip() and c != "00"]
+    if modo == "bnb":
+        # Nota 8: 280 corresponde a 01, 356 a 77. De 357 a 394 são vagas.
+        return [f"{i:02d}" for i, bit in enumerate(bruto[:77], 1) if bit == "1"]
+    tamanho = {"chunk3": 3, "chunk4": 4}.get(modo, 2)
+    blocos = re.findall(rf".{{{tamanho}}}", bruto)
+    return [c for c in blocos if c.strip() and c != "0" * tamanho]

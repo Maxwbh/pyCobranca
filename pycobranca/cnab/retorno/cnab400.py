@@ -139,7 +139,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "data_credito": (295, 300),  # 296-301
         "sequencial": (394, 399),  # 395-400
     },
-    "341": {  # Itaú
+    "341": {  # Itaú CNAB 400, ed. jan/2017, nota 20 (até quatro pares)
         "codigo_registro": (0, 0),
         "agencia_com_dv": (17, 20),
         "cedente_com_dv": (23, 28),
@@ -164,7 +164,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "motivo_ocorrencia": (377, 384, "chunk2"),
         "sequencial": (394, 399),
     },
-    "237": {  # Bradesco
+    "237": {  # Bradesco 4008.524.0121 v11, PDF 27/07/2017, p. 47 (cinco pares)
         "codigo_registro": (0, 0),
         "carteira": (21, 23),
         "agencia_sem_dv": (24, 28),
@@ -189,7 +189,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "motivo_ocorrencia": (318, 327, "chunk2"),
         "sequencial": (394, 399),
     },
-    "001": {  # Banco do Brasil
+    "001": {  # BB CBR643, convênios de 7 posições, jul/2023, campo 14, nota 05
         "codigo_registro": (0, 0),
         "agencia_com_dv": (17, 21),
         "cedente_com_dv": (22, 30),
@@ -214,7 +214,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "outros_recebimento": (279, 291),
         "sequencial": (394, 399),
     },
-    "033": {  # Santander (inclui campos PIX)
+    "033": {  # Santander H7800 v2.38, out/2026, nota 31 (146 reservado)
         "codigo_registro": (0, 0),
         "tipo_chave_dict": (1, 1),
         "codigo_chave_dict": (2, 78),
@@ -225,7 +225,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "carteira": (107, 107),
         "codigo_ocorrencia": (108, 109),
         "data_ocorrencia": (110, 115),
-        "motivo_ocorrencia": (136, 145, "chunk2"),
+        "motivo_ocorrencia": (136, 144, "chunk3"),
         "data_vencimento": (146, 151),
         "valor_titulo": (152, 164),
         "banco_recebedor": (165, 167),
@@ -241,7 +241,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "data_credito": (295, 300),
         "sequencial": (394, 399),
     },
-    "004": {  # Banco do Nordeste
+    "004": {  # BNB CNAB 400 v2.0, 15/07/2011, §7.2, notas 3, 4 e 8
         "codigo_registro": (0, 0),
         "agencia_sem_dv": (17, 20),
         "cedente_com_dv": (23, 30),
@@ -259,10 +259,10 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "valor_recebido": (253, 265),
         "juros_mora": (266, 278),
         "data_credito": (146, 151),
-        "motivo_ocorrencia": (279, 393, "raw"),
+        "motivo_ocorrencia": (279, 393, "bnb"),
         "sequencial": (394, 399),
     },
-    "041": {  # Banrisul
+    "041": {  # Banrisul CNAB 400 ed. 06-2, 15/07/2015, §3.6 (pares)
         "codigo_registro": (0, 0),
         "agencia_sem_dv": (17, 20),
         "cedente_com_dv": (21, 29),
@@ -283,7 +283,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "juros_mora": (266, 278),
         "outros_recebimento": (279, 291),
         "data_credito": (295, 300),
-        "motivo_ocorrencia": (382, 391, "raw"),
+        "motivo_ocorrencia": (382, 391, "chunk2"),
         "sequencial": (394, 399),
     },
     "097": {  # CrediSIS
@@ -295,7 +295,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "data_credito": (175, 180),
         "sequencial": (394, 399),
     },
-    "336": {  # C6
+    "336": {  # C6 Manual CNAB v2.7, jul/2025, campo 143 e nota 13
         "codigo_registro": (0, 0),
         "cedente_com_dv": (17, 28),
         "documento_numero": (37, 61),
@@ -317,7 +317,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "motivo_ocorrencia": (377, 392, "chunk4"),
         "sequencial": (394, 399),
     },
-    "136": {  # Unicred
+    "136": {  # Unicred COB136, rev. 09/03/2023, Complemento do Movimento
         "codigo_registro": (0, 0),
         "agencia_sem_dv": (17, 20),
         "cedente_com_dv": (22, 30),
@@ -336,7 +336,7 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "motivo_ocorrencia": (318, 325, "chunk2"),
         "sequencial": (394, 399),
     },
-    "070": {  # Banco de Brasília / BRB (datas de 8 posições)
+    "070": {  # BRB v077, maio/2017, Leiaute Retorno e Exemplo Retorno
         "codigo_registro": (0, 0),
         "cedente_com_dv": (20, 36),
         "nosso_numero": (70, 81),
@@ -388,6 +388,11 @@ def parse_cnab400(linhas: list[str], codigo_banco: str) -> list[RegistroRetorno]
             if attr == "motivo_ocorrencia":
                 inicio, fim, modo = faixa
                 bruto = linha[inicio : fim + 1]
+                if modo == "bnb":
+                    # Nota 4: serviço original + 50. Fora da recusa os bits não se aplicam.
+                    servico = extrai_campo(linha, layout["codigo_ocorrencia"])
+                    if not (servico.isdecimal() and int(servico) > 50):
+                        bruto = ""
                 setattr(registro, attr, transforma_motivo(bruto, modo))
             else:
                 setattr(registro, attr, extrai_campo(linha, faixa))

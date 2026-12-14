@@ -261,6 +261,12 @@ inventar o formato do payload nem repetir a validação.
 | `valida_contrato(dados, schema)` | valida contra o schema; levanta `ErroDeContrato` |
 | `CONTRATO` | o documento OpenAPI 3.0, como `dict` |
 
+**Migração do BRCobrança.** Em `RetornoItem`, leia `motivos` para obter os
+códigos de `RegistroRetorno.motivo_ocorrencia` sem tradução. O campo é opcional
+(`list[str]`), com um item para texto integral e sem itens vazios ou só de zeros.
+Sem códigos, a chave é omitida. `RetornoItem.motivo_ocorrencia` mantém o rótulo
+da ocorrência. [Exemplo de retorno curado](04-api-rest.md#retorno-curado-retornoitem).
+
 **13 schemas:** `BoletoData`, `RemessaRequest`, `Pagamento`, `Encargos`, `Mora`, `Multa`,
 `Desconto`, `RetornoItem`, `ExtratoOFX`, `TransacaoOFX`, `ItemFatura`, `FaturaCorpo`,
 `BlocoFatura`.

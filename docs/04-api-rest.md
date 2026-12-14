@@ -338,6 +338,16 @@ itens = [
 #  'codigo_ocorrencia': '06', 'motivo_ocorrencia': 'Liquidação normal', ...}
 ```
 
+Para quem migrou do **BRCobrança**, os códigos de `registro.motivo_ocorrencia`
+ficam em **`motivos`** no JSON. O campo publicado `motivo_ocorrencia` continua
+sendo o rótulo da ocorrência, por exemplo `"Entrada rejeitada"`.
+
+`motivos` é uma lista de strings sem tradução. Mantém ordem, repetições e zeros
+à esquerda. Um campo de texto integral vira um único item. Itens em branco ou
+só com zeros são descartados. Sem itens, a chave é omitida. No BNB, cada indicador
+ativo de recusa gera o código da posição correspondente. Uma liquidação pode
+trazer motivo, como `["04"]` no Santander 240.
+
 > **Passe `banco=retorno.codigo_banco`.** Há banco que redefine códigos do CNAB 400, e o
 > sentido se inverte: o `40` do Safra é *baixa de título protestado*, e no mapa padrão da
 > FEBRABAN é *baixa por ter sido liquidado*. Sem o banco, a API descreve um título

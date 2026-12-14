@@ -103,6 +103,7 @@ OCORRENCIAS_240: dict[str, str] = {
 #: sido liquidado* — título pago — e no Safra é **baixa de título protestado**.
 #: Os pares 42/44 e 51/52/53 divergem pelo mesmo motivo.
 OCORRENCIAS_400_POR_BANCO: dict[str, dict[str, str]] = {
+    "004": {"51": "Entrada rejeitada"},  # BNB CNAB 400 v2.0, 15/07/2011, nota 4
     "077": {  # Banco Inter — Manual CNAB 400 V9 (06/07/2026), seção 5.2, item 14
         "02": "Em aberto",
         "03": "Erro",

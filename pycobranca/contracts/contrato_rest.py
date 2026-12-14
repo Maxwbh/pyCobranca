@@ -428,6 +428,7 @@ def retorno_item_para_api(
 
     Os valores monetários crus (centavos) viram ``float`` em reais e
     ``motivo_ocorrencia`` vira o rótulo legível da ocorrência.
+    ``motivos`` preserva os códigos sem tradução quando presentes.
 
     **Informe ``banco``** — é o ``codigo_banco`` do :class:`Retorno` que trouxe o
     registro. Há banco que redefine códigos do CNAB 400, e o sentido se inverte:
@@ -439,7 +440,11 @@ def retorno_item_para_api(
     """
     from ..cnab.retorno.ocorrencias import descreve_ocorrencia
 
+    bruto = registro.motivo_ocorrencia
+    codigos = [bruto] if isinstance(bruto, str) else bruto or []
+    motivos = [c for c in codigos if c.strip().strip("0")]
     dados = {
+        "motivos": motivos or None,
         "nosso_numero": registro.nosso_numero or None,
         "numero_documento": registro.documento_numero or None,
         "data_credito": registro.data_credito or None,
@@ -494,7 +499,10 @@ def valida_contrato(dados: dict, schema_nome: str) -> None:
         if tipo == "array":
             if not isinstance(valor, list):
                 raise ErroDeContrato(f"{schema_nome}.{chave}: esperado array")
-            ref = regra.get("items", {}).get("$ref")
+            itens = regra.get("items", {})
+            if itens.get("type") == "string" and any(not isinstance(v, str) for v in valor):
+                raise ErroDeContrato(f"{schema_nome}.{chave}: esperado array de strings")
+            ref = itens.get("$ref")
             if ref:
                 for item in valor:
                     valida_contrato(item, ref)

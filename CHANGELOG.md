@@ -4,7 +4,13 @@ Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamen
 
 ## [Não publicado]
 
+### Adicionado
+
+- `RetornoItem` expõe os motivos do retorno CNAB em `motivos`, sem tradução.
+
 ### Corrigido
+
+- Leitura dos motivos no BNB, Santander (240 e 400) e Banrisul.
 
 - **Procedência e licença dos logos empacotados.** O `NOTICE.md` que vai no pacote ao lado dos
   logos registrava 18 dos 19 arquivos — o do Inter (077) entrou na 1.1.1 sem linha na tabela de

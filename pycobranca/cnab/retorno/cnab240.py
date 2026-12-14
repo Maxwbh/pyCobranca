@@ -150,7 +150,7 @@ LAYOUTS_240: dict[str, dict] = {
             "data_ocorrencia",
         ],
     ),
-    "033": _layout(  # Santander
+    "033": _layout(  # Santander H7815 v8.5, fev/2026, segmento T, nota 40-A, 209-218
         {
             **_RANGES_BASE,
             "agencia_com_dv": (17, 21),
@@ -162,7 +162,7 @@ LAYOUTS_240: dict[str, dict] = {
             "banco_recebedor": (92, 94),
             "agencia_recebedora_com_dv": (95, 99),
             "valor_tarifa": (193, 207),
-            "motivo_ocorrencia": (208, 117, "chunk2"),  # faixa inválida → vazio
+            "motivo_ocorrencia": (208, 217, "chunk2"),
         },
         list(_T_BASE),
         [

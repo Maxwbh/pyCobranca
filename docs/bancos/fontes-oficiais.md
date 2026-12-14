@@ -59,3 +59,34 @@ Além dos vetores próprios, o parser e o validador estrutural são exercitados 
 **reais de terceiros**, em `tests/fixtures/retorno/externos/` (Caixa 240, HSBC 400, Sicredi 400).
 Extraídos do projeto **[laravel-boleto](https://github.com/eduardokum/laravel-boleto)** sob **licença
 MIT** — atribuição completa em [`externos/NOTICE.md`](../../tests/fixtures/retorno/externos/NOTICE.md).
+
+## Motivos no retorno de cobrança
+
+Consulta em 14/12/2026. Posições inclusivas, base 1. Os links do Git apontam para
+cópias dos manuais dos bancos em uma revisão fixa do BRCobrança.
+
+| Banco | Manual e seção | Campo conferido |
+|---|---|---|
+| 004 | [Cobrança Eletrônica BNB v2.0](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/BNB/Novo%20Manual%20Leiaute%20CNAB400%20v2%200.pdf), 15/07/2011, §7.2 e notas 3, 4 e 8 | 280–394, indicadores. Serviço recusado = original + 50. Cada `1` de 280 a 356 aponta para o erro 01 a 77. 357–394 vagas. |
+| 033 / 240 | [Santander H7815 v8.5](https://cms.santander.com.br/sites/WPS/documentos/arq-layout-de-arquivos-download-cob240ptbr/26-02-25_131410_h7815_layout_cobran%C3%A7a_cnab_240_posi%C3%A7%C3%B5es_padr%C3%A3o_santander_multibanco_fev_2026_v.8.5_%28portugu%C3%AAs%29.pdf), fev/2026, segmento T, nota 40-A | 209–218, cinco pares. |
+| 033 / 400 | [Santander H7800 v2.38](https://cms.santander.com.br/sites/WPS/documentos/arq-layout-de-arquivos-download-cob400ptbr/26-11-06_133532_h7800_layout_de_cobranca_353_400_posicoes_v_2_38_out_2026_portugues.pdf), out/2026, nota 31 | 137–145, três trios. 146 reservado. |
+| 001 | [BB CBR643, convênios de sete posições](https://www.bb.com.br/docs/pub/emp/empl/dwn/Doc2628CBR643Pos7.pdf), jul/2023, campo 14 e nota 05 | 87–88, natureza do recebimento. Para comando 03, motivo da recusa. |
+| 041 | [Banrisul CNAB 400 ed. 06-2](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/Banrisul/CobrancaEletronicaBanrisul_pdr400_vrs15072015_ed06-2.pdf), jul/2015, §3.6 | 383–392, motivos de dois caracteres no detalhe de título. |
+| 070 | [BRB Cobrança v077](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/BRB/BRB%20Cobran%C3%A7a%20%20-%20Manual%20e%20Leiautes%20-%20Maio2017%20%28vers%C3%A3o%20077%29.xls), maio/2017, abas Leiaute Retorno e Exemplo Retorno | 365–394, campo alfanumérico único, inclui código e mensagem. |
+| 136 | [Unicred COB136](https://www.unicred.com.br/site/LayoutdeRetorno-de-Boletos-CNAB-400.pdf), revisão de 09/03/2023, detalhe e informações adicionais | 319–326, complemento do movimento. Pares como 01 e 04. Ver ressalva abaixo. |
+| 237 | [Bradesco 4008.524.0121 v11](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/Bradesco/4008-524-0121-layout-cobranca-versao-portugues.pdf), PDF de 27/07/2017, p. 47 | 319–328, até cinco pares. |
+| 336 | [C6 Manual CNAB v2.7](https://cms-assets-p.c6bank.com.br/uploads/manual-cnab.pdf), jul/2025, campo 143 e nota 13 | 378–393, códigos de quatro dígitos. |
+| 341 | [Itaú Cobrança CNAB 400](https://download.itau.com.br/bankline/layout_cobranca_400bytes_cnab_itau.pdf), edição jan/2017, nota 20 | 378–385, até quatro pares na rejeição do título. |
+
+**BNB.** A remissão do detalhe à nota 07 diverge da numeração da tabela, impressa como
+nota 8. O [manual anterior](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/docs/BNB/PADRAO%20BNB%20-%20CNAB400.pdf)
+também restringe a tabela aos registros rejeitados. A posição 215–227 é IOC de seguro.
+O detalhe não define um campo separado de outros recebimentos. Não se deduziu IOF ou
+outros recebimentos da tabela de erros.
+
+**Unicred.** O header COB136 fixa `136UNICREDDOBRASIL` em 77–94.
+`CNAB400UNICRED.RET` coincide byte a byte com o [arquivo de origem](https://github.com/kivanio/brcobranca/blob/9e28ee273444a098b88aa1742452e28d8d189de1/spec/arquivos/CNAB400UNICRED.RET).
+Header `001BANCO DO BRASIL` e trailer `9201001` identificam o leiaute do BB.
+Não há comprovação de convênio compartilhado nem de troca de arquivo. Falta um retorno
+real 136. O manual também lista N10 e N11 sem esclarecer o empacotamento em oito
+posições. O recorte em pares foi mantido e não está validado para esses casos.
