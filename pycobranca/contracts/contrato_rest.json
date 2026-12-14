@@ -388,6 +388,12 @@
         },
         "motivo_ocorrencia": {
           "type": "string"
+        },
+        "motivos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },

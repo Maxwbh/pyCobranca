@@ -162,7 +162,10 @@ LAYOUTS_240: dict[str, dict] = {
             "banco_recebedor": (92, 94),
             "agencia_recebedora_com_dv": (95, 99),
             "valor_tarifa": (193, 207),
-            "motivo_ocorrencia": (208, 117, "chunk2"),  # faixa inválida → vazio
+            # H7815 v8.5 (fev/2026, notas 40-A e 40-C) e v2.9 (abr/2018, notas 41-A e
+            # 41-C), segmento T, 209-218: cinco ocorrências de 2 dígitos. A faixa estava
+            # escrita (208, 117) e recortava sempre vazio.
+            "motivo_ocorrencia": (208, 217, "chunk2"),
         },
         list(_T_BASE),
         [

@@ -4,8 +4,22 @@ Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamen
 
 ## [Não publicado]
 
+### Adicionado
+
+- **`motivos` no `RetornoItem`**: os códigos do motivo da ocorrência, como o banco gravou, em
+  lista. O `motivo_ocorrencia` do contrato continua sendo o rótulo da ocorrência.
+
 ### Corrigido
 
+- **Motivo da ocorrência no retorno**, conferido contra o manual de cada banco:
+  - **Santander 240** nunca devolvia motivo: a faixa estava invertida. Lido em 209–218.
+  - **Santander 400** partia códigos de 3 posições em pares (`371` virava `37`, `13`…).
+  - **Unicred 400** partia em pares um código que pode ter 3 dígitos. Passa a sair inteiro.
+  - **Banrisul 400** devolvia a faixa crua; passa a sair em pares, como na tabela do manual.
+  - **Banco do Nordeste 400** devolvia a "Tabela de Erros" crua, inclusive na liquidação. Agora
+    sai a lista dos erros marcados, só em registro rejeitado.
+- **Banco do Nordeste 400: `data_credito` trazia a data de vencimento.** Passa a vir vazia. O
+  registro ganha seu número, outras despesas, juros de desconto e IOC.
 - **Procedência e licença dos logos empacotados.** O `NOTICE.md` que vai no pacote ao lado dos
   logos registrava 18 dos 19 arquivos — o do Inter (077) entrou na 1.1.1 sem linha na tabela de
   origem e licença. Passa a constar: *Logo do banco Inter (2023).svg*, do Wikimedia Commons, em
