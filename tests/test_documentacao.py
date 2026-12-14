@@ -455,3 +455,55 @@ def test_a_pagina_do_banco_traz_a_faixa_do_motivo_que_o_mapa_le() -> None:
         if chave in mapas and nas_paginas[chave] != mapas[chave]
     }
     assert divergentes == {}, f"faixa na página × no mapa (base 1): {divergentes}"
+
+
+def test_a_tabela_de_fontes_traz_a_faixa_do_motivo_que_o_mapa_le() -> None:
+    """A conferência em fontes-oficiais.md cita a faixa de cada banco — a mesma do mapa."""
+    from pycobranca.cnab.retorno.cnab240 import LAYOUTS_240
+    from pycobranca.cnab.retorno.cnab400 import LAYOUTS_400
+
+    texto = (DOCS / "bancos" / "fontes-oficiais.md").read_text(encoding="utf-8")
+    linhas = texto.splitlines()
+    i = next(n for n, linha in enumerate(linhas) if linha.startswith("| Banco | Documento |"))
+    divergentes, lidas = [], 0
+    for linha in linhas[i + 2 :]:
+        if not linha.startswith("|"):
+            break
+        celulas = _celulas(linha)
+        codigo = re.search(r"\((\d{3})\)", celulas[0])[1]
+        faixa = re.search(r"(\d{3})\s*[–-]\s*(\d{3})", celulas[-1])
+        if "240" in celulas[0]:
+            inicio, fim, _ = LAYOUTS_240[codigo]["ranges"]["motivo_ocorrencia"]
+        else:
+            inicio, fim, _ = LAYOUTS_400[codigo]["motivo_ocorrencia"]
+        lidas += 1
+        if (int(faixa[1]), int(faixa[2])) != (inicio + 1, fim + 1):
+            divergentes.append(f"{celulas[0]}: tabela {faixa[0]}, mapa {inicio + 1}–{fim + 1}")
+    assert lidas >= 9, f"só {lidas} linhas lidas na tabela de conferência"
+    assert divergentes == [], "\n".join(divergentes)
+
+
+def test_a_tabela_de_tipos_do_motivo_bate_com_o_mapa() -> None:
+    """docs/06-cnab.md diz quais bancos devolvem lista e quais devolvem texto."""
+    from pycobranca.cnab.retorno.cnab240 import LAYOUTS_240
+    from pycobranca.cnab.retorno.cnab400 import LAYOUTS_400
+
+    texto = (DOCS / "06-cnab.md").read_text(encoding="utf-8")
+    secao = texto[texto.index("### Motivo da ocorrência") :]
+    linhas = {
+        _celulas(linha)[0]: _celulas(linha)[1]
+        for linha in secao.splitlines()[:20]
+        if linha.startswith("| ") and not linha.startswith("| Sai como")
+    }
+
+    def codigos_400(celula: str) -> set[str]:
+        return set(re.findall(r"\((\d{3})\)", celula.split("·")[0]))
+
+    modo = {
+        b: m["motivo_ocorrencia"][2] for b, m in LAYOUTS_400.items() if "motivo_ocorrencia" in m
+    }
+    assert codigos_400(linhas["`list[str]`"]) == {b for b, m in modo.items() if m != "raw"}
+    assert codigos_400(linhas["`str`"]) == {b for b, m in modo.items() if m == "raw"}
+    assert codigos_400(linhas["ausente"]) == set(LAYOUTS_400) - set(modo)
+    assert "CNAB 240: todos" in linhas["`list[str]`"]
+    assert all(r["ranges"]["motivo_ocorrencia"][2] != "raw" for r in LAYOUTS_240.values())

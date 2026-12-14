@@ -117,10 +117,17 @@ segmentos e as contagens dos trailers de lote e de arquivo.
 (fixtures em [`tests/fixtures/retorno/`](../../tests/fixtures/retorno/),
 testes em [`tests/test_cnab_retorno.py`](../../tests/test_cnab_retorno.py)):
 
-- **CNAB 400**: Itaú (341), Bradesco (237), Banco do Brasil (001), Santander (033, com campos PIX),
-  Banco do Nordeste (004), Banrisul (041), CrediSIS (097), C6 (336), Unicred (136) e BRB (070).
-- **CNAB 240**: base/Caixa (104), Santander (033), Ailos (085), Sicredi (748) e Sicoob (756) —
-  combinação dos segmentos **T** (dados gerais) e **U** (valores).
+- **CNAB 400** (8 arquivos): Itaú (341), Bradesco (237), Santander (033, com campos PIX), Banrisul
+  (041), Banco do Nordeste (004), CrediSIS (097), BRB (070) e Banco do Brasil (001). O do Banco do
+  Brasil se chama `CNAB400UNICRED.RET`: é um retorno do BB de uma central Unicred, com `001` no
+  header, e é lido com o mapa do BB — o mapa do Unicred (136) não tem arquivo de retorno.
+- **CNAB 240** (3 arquivos): Santander (033), Ailos (085) e Sicoob (756) — combinação dos segmentos
+  **T** (dados gerais) e **U** (valores).
+
+Os demais layouts de retorno — C6, Unicred, Inter, Safra e Sicoob 400; Caixa e Sicredi 240 — não
+têm arquivo entre esses onze. Os de Inter, Safra e Sicoob 400 foram montados a partir do manual, e
+há retornos reais de terceiros para Caixa 240 e Sicredi 400 em
+[`fixtures/retorno/externos`](../../tests/fixtures/retorno/externos/).
 
 Além do campo a campo, um **validador independente** (`tests/test_retorno_estrutura.py`) relê cada
 `.RET` posição a posição e confronta com a saída do parser: a contagem de registros bate com as
