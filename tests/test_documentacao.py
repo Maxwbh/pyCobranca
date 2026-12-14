@@ -402,3 +402,56 @@ def test_os_logos_de_origem_mit_levam_o_aviso_da_mit() -> None:
         "Copyright (c)" in texto
         and "The above copyright notice and this permission notice" in texto
     ), f"arquivos {mit} são MIT e o aviso de copyright e permissão não está no NOTICE.md"
+
+
+# --------------------------------------------------------------------------- #
+# Motivo da ocorrência nas páginas por banco
+# --------------------------------------------------------------------------- #
+#
+# A posição do motivo de cada banco foi conferida contra o manual e está no mapa
+# de retorno. A página do banco repete essa posição para quem lê — e, sem nada que
+# compare as duas, a próxima correção no mapa deixaria a página para trás. Toda
+# linha de tabela que começa por "Motivo" numa página de banco é lida aqui: a
+# primeira coluna diz o layout (240 quando cita "240"; senão 400), a segunda traz
+# a faixa.
+
+
+def _motivos_nas_paginas() -> dict[tuple[str, str], tuple[int, int]]:
+    achados: dict[tuple[str, str], tuple[int, int]] = {}
+    for pagina in sorted(DOCS.glob("bancos/[0-9][0-9][0-9]-*.md")):
+        codigo = pagina.name[:3]
+        for linha in pagina.read_text(encoding="utf-8").splitlines():
+            if not re.match(r"\|\s*\**Motivo", linha):
+                continue
+            celulas = _celulas(linha)
+            faixa = re.search(r"(\d{3})\s*[–-]\s*(\d{3})", celulas[1])
+            assert faixa, f"{pagina.name}: linha de motivo sem faixa: {linha.strip()}"
+            layout = "240" if "240" in celulas[0] else "400"
+            achados[(layout, codigo)] = (int(faixa[1]), int(faixa[2]))
+    return achados
+
+
+def test_a_pagina_do_banco_traz_a_faixa_do_motivo_que_o_mapa_le() -> None:
+    from pycobranca.cnab.retorno.cnab240 import LAYOUTS_240
+    from pycobranca.cnab.retorno.cnab400 import LAYOUTS_400
+
+    def base1(faixa):
+        inicio, fim, _modo = faixa
+        return (inicio + 1, fim + 1)
+
+    mapas = {
+        ("400", b): base1(m["motivo_ocorrencia"])
+        for b, m in LAYOUTS_400.items()
+        if "motivo_ocorrencia" in m
+    }
+    mapas[("240", "033")] = base1(LAYOUTS_240["033"]["ranges"]["motivo_ocorrencia"])
+
+    nas_paginas = _motivos_nas_paginas()
+    faltando = sorted(set(mapas) - set(nas_paginas))
+    assert faltando == [], f"página de banco sem a faixa do motivo: {faltando}"
+    divergentes = {
+        chave: (nas_paginas[chave], mapas[chave])
+        for chave in nas_paginas
+        if chave in mapas and nas_paginas[chave] != mapas[chave]
+    }
+    assert divergentes == {}, f"faixa na página × no mapa (base 1): {divergentes}"

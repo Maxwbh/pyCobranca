@@ -127,3 +127,15 @@ Estrutura do arquivo (registros de 400 posições, CRLF, maiúsculas sem acentos
 | Trailer (tipo 9) | 393 brancos + sequencial(6) |
 
 A geração é **byte a byte idêntica** aos vetores de referência para os mesmos dados (fixture congelada).
+
+## Retorno CNAB 400 — motivo da ocorrência
+
+**Layout:** `LAYOUTS_400["341"]` em [`pycobranca/cnab/retorno/cnab400.py`](../../pycobranca/cnab/retorno/cnab400.py).
+
+| Campo | Posições | Formato |
+|---|:--:|---|
+| Motivo da ocorrência | 378–385 | até quatro códigos de erro de 2 posições — sai como **lista** |
+
+Conforme o *Layout de Arquivos – CNAB 400* (jan/2017), nota 20: os códigos vêm nas rejeições
+(ocorrências 03, 15, 16, 17 e 18). Na confirmação de entrada (02), a mesma faixa pode trazer uma
+mensagem informativa da tabela 10. Fonte e seção em [`fontes-oficiais.md`](fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).

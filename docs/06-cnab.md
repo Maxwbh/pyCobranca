@@ -290,6 +290,26 @@ Os valores são devolvidos como **strings cruas** do arquivo (ex.: `valor_recebi
 `"0000000003790"` = R$ 37,90; datas no formato do banco), preservando fidelidade ao retorno; a
 interpretação numérica/monetária fica a cargo do consumidor (aplicação).
 
+### Motivo da ocorrência
+
+`registro.motivo_ocorrencia` traz o **porquê** da ocorrência, como o banco gravou — sem tradução.
+O **tipo depende do banco**, porque cada um grava o motivo de um jeito:
+
+| Sai como | Bancos | Por quê |
+|---|---|---|
+| `list[str]` | CNAB 400: Banco do Brasil, Banco do Nordeste, Santander, Banrisul, Bradesco, C6, Itaú e Sicredi · CNAB 240: todos | a faixa guarda vários códigos de tamanho fixo |
+| `str` | CNAB 400: BRB, Inter, Unicred, Safra e Sicoob | a faixa guarda um código só, ou texto livre (BRB e Inter) |
+| ausente | CrediSIS (097) | o layout não tem o campo |
+
+Quem percorre o campo como lista precisa tratar os dois tipos — ou usar o contrato REST, onde o
+campo [`motivos`](04-api-rest.md#motivo_ocorrencia-motivos) é sempre lista.
+
+Duas regras do Banco do Nordeste: o motivo só vem em registro **rejeitado** (serviço original +
+50), e o `data_credito` sai vazio — o manual não traz o campo no registro de detalhe.
+
+Posição, formato e manual de cada banco estão na página dele, em [`docs/bancos/`](bancos/README.md),
+e a conferência inteira em [Fontes oficiais](bancos/fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).
+
 ### Quando o banco não tem layout próprio
 
 Cada banco põe os campos onde quer. Para os que ainda não têm mapa aqui, o parser recorre a um
@@ -376,8 +396,12 @@ de devolvê-lo. Custo de `gera_arquivo()` em lote e as demais fronteiras do hosp
 
 ## Mapeamento de ocorrências
 
-O parsing traduz códigos numéricos de ocorrência/motivo para rótulos legíveis (ex.: `06` →
-"Liquidação normal", `09` → "Baixa"). O mapa é declarado por banco/layout, pois os códigos variam.
+O parsing traduz o **código de ocorrência** para um rótulo legível (ex.: `06` → "Liquidação
+normal", `09` → "Baixa"). O mapa é declarado por banco/layout, pois os códigos variam.
+
+Os códigos do **motivo** não são traduzidos. A tabela de cada banco está no manual dele e, no CNAB
+240, o significado depende também da ocorrência — na rejeição é o erro, na liquidação é o canal,
+na baixa é a razão. Ver [Motivo da ocorrência](#motivo-da-ocorrencia).
 
 ## Estratégia de testes
 

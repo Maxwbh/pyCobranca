@@ -81,3 +81,15 @@ Estrutura do arquivo (registros de 400 posições, CRLF, maiúsculas sem acentos
 `11 - d2` (0 permanece 0). Cálculo de dígito duplo (módulo 10 + módulo 11).
 
 **Tipo de mora `3`** (isento) → tipo em branco e valor de mora em brancos.
+
+## Retorno CNAB 400 — motivo da ocorrência
+
+**Layout:** `LAYOUTS_400["041"]` em [`pycobranca/cnab/retorno/cnab400.py`](../../pycobranca/cnab/retorno/cnab400.py).
+
+| Campo | Posições | Formato |
+|---|:--:|---|
+| Motivo da ocorrência | 383–392 | códigos de 2 posições, nas ocorrências 03, 16 e 18 — sai como **lista** |
+
+Conforme o *Leiaute CNAB 400 Posições Padrão Febraban com Código de Agência com 4 Dígitos*,
+ed. 06-2 (jul/2015), item 3.6. O manual dá a tabela de códigos de 2 dígitos, mas não diz quantos
+cabem na faixa; a leitura é em pares. Fonte e seção em [`fontes-oficiais.md`](fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).

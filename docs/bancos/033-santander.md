@@ -112,3 +112,16 @@ P/Q são customizados.
 
 **DV agência:** módulo 11 com mapa `{10: "X", 11: "X"}`. **DV do título:** módulo 11
 fatores 2..9, `{10: 0, 11: 0}`.
+
+## Retorno CNAB 400 e 240 — motivo da ocorrência
+
+**Layout:** `LAYOUTS_400["033"]` em [`pycobranca/cnab/retorno/cnab400.py`](../../pycobranca/cnab/retorno/cnab400.py).
+
+| Campo | Posições | Formato |
+|---|:--:|---|
+| Motivo da ocorrência (CNAB 400) | 137–145 | três códigos de 3 posições; a 146 é reservada — sai como **lista** |
+| Motivo da ocorrência (CNAB 240, segmento T) | 209–218 | cinco códigos de 2 posições — sai como **lista** |
+
+CNAB 400 conforme o H7800 v2.38 (out/2026), nota 31; CNAB 240 conforme o H7815 v8.5 (fev/2026),
+notas 40-A e 40-C. No 240 o mapa é `LAYOUTS_240["033"]`, em
+[`cnab240.py`](../../pycobranca/cnab/retorno/cnab240.py). Fonte e seção em [`fontes-oficiais.md`](fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).
