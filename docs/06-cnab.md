@@ -297,8 +297,8 @@ O **tipo depende do banco**, porque cada um grava o motivo de um jeito:
 
 | Sai como | Bancos | Por quê |
 |---|---|---|
-| `list[str]` | CNAB 400: Banco do Brasil, Banco do Nordeste, Santander, Banrisul, Bradesco, C6, Itaú e Sicredi · CNAB 240: todos | a faixa guarda vários códigos de tamanho fixo |
-| `str` | CNAB 400: BRB, Inter, Unicred, Safra e Sicoob | a faixa guarda um código só, ou texto livre (BRB e Inter) |
+| `list[str]` | CNAB 400: Banco do Brasil (001), Banco do Nordeste (004), Santander (033), Banrisul (041), Bradesco (237), C6 (336), Itaú (341) e Sicredi (748) · CNAB 240: todos | a faixa guarda vários códigos de tamanho fixo |
+| `str` | CNAB 400: BRB (070), Inter (077), Unicred (136), Safra (422) e Sicoob (756) | a faixa guarda um código só, ou texto livre (BRB e Inter) |
 | ausente | CrediSIS (097) | o layout não tem o campo |
 
 Quem percorre o campo como lista precisa tratar os dois tipos — ou usar o contrato REST, onde o
