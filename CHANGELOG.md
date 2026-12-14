@@ -2,12 +2,18 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não publicado]
+## [1.1.3] - 2026-12-14
 
 ### Adicionado
 
 - **`motivos` no `RetornoItem`**: os códigos do motivo da ocorrência, como o banco gravou, em
   lista. O `motivo_ocorrencia` do contrato continua sendo o rótulo da ocorrência.
+
+### Alterado
+
+- **`RegistroRetorno.motivo_ocorrencia` muda de tipo em dois bancos**, consequência das correções
+  abaixo: no Unicred 400 passa de lista a texto, e no Banrisul 400, de texto a lista. Quem percorre
+  o campo precisa tratar os dois tipos — ou usar `motivos`, do contrato, que é sempre lista.
 
 ### Corrigido
 
