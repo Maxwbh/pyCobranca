@@ -1,3 +1,12 @@
+---
+# Título voltado à busca: as consultas que chegam ao site são "diferença entre
+# cnab 240 e 400", "cnab 400 ou 240", "cnab 240 pix" (Search Console, dez/2026).
+title: "CNAB 240 e CNAB 400 em Python: diferença, remessa e retorno"
+description: >-
+  Diferença entre CNAB 240 e CNAB 400, remessa e retorno em Python: CNAB 400 em 14 bancos,
+  CNAB 240 em 7, e PIX/Bolepix no arquivo (registro tipo 8 e segmento Y-03).
+---
+
 # 06 — CNAB (Remessa e Retorno)
 
 CNAB (Centro Nacional de Automação Bancária) é o padrão FEBRABAN para troca de arquivos entre
@@ -25,6 +34,23 @@ empresa e banco. A PyCobrança implementa os **dois layouts** de uso geral na co
 > **Bolepix na remessa:** com um `PagamentoPix`, a remessa acrescenta o **registro tipo 8**
 > (CNAB 400: Itaú, Bradesco, C6, Santander) ou o **segmento Y-03** (CNAB 240: Banco do Brasil,
 > Caixa, Sicoob) após cada título — classes `Remessa*Pix`, validadas byte a byte.
+
+## CNAB 240 ou 400: qual a diferença?
+
+| | **CNAB 240** | **CNAB 400** |
+|---|---|---|
+| Tamanho da linha | 240 posições | 400 posições |
+| Organização | em **lotes**: header de arquivo, header de lote, segmentos P/Q/R por título, trailers | header (0), **um registro de detalhe por título** (1) e trailer (9), com registros complementares opcionais — o tipo 8 do PIX, o tipo 3 do rateio no Banrisul |
+| Padrão | layout FEBRABAN, mais recente e mais uniforme entre bancos | layout legado definido **por banco**, ainda muito usado |
+| PIX / Bolepix na remessa | **segmento Y-03** (Banco do Brasil, Caixa, Sicoob) | **registro tipo 8** (Itaú, Bradesco, C6, Santander) |
+| Retorno | segmentos **T** (dados gerais) e **U** (valores) combinados | um registro de detalhe por título |
+| Na PyCobrança | remessa para 7 bancos | remessa para 14 bancos |
+
+**Qual usar?** O que o seu banco aceita para a sua carteira — muitos bancos oferecem só um dos dois.
+Quando os dois existem, o 240 é o padrão FEBRABAN mais novo e o 400 continua comum em convênios
+antigos. Os dois levam PIX — qual deles, depende do banco (veja a linha *PIX / Bolepix na
+remessa* acima). A matriz banco a banco está em
+[05 — Bancos suportados](05-bancos-suportados.md).
 
 ## Conceitos
 

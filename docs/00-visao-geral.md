@@ -1,3 +1,9 @@
+---
+description: >-
+  Visão geral da PyCobrança: biblioteca Python para boleto bancário, remessa e retorno CNAB
+  240/400 e PIX/Bolepix, em Python puro e testada banco a banco.
+---
+
 # 00 — Visão Geral
 
 ## Objetivo

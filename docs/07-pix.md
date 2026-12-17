@@ -1,3 +1,10 @@
+---
+title: "PIX e Bolepix no boleto em Python: QR Code e CNAB 240/400"
+description: >-
+  Boleto com QR Code PIX (Bolepix) em Python: payload BR Code, QR Code e o segmento PIX
+  na remessa CNAB 240 (Y-03) e CNAB 400 (registro tipo 8).
+---
+
 # 07 — PIX / Bolepix
 
 O **Bolepix** é o boleto híbrido: um boleto tradicional com QR Code PIX impresso, pagável pelo
