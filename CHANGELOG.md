@@ -2,7 +2,7 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [1.1.4] - 2026-12-29
 
 ### Adicionado
 
@@ -11,6 +11,9 @@ Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamen
 
 ### Alterado
 
+- **Quem consome a remessa e o retorno precisa saber antes de atualizar:** a remessa 400 do
+  Bradesco passa a terminar em `\r\n\x1a` (grave o texto como veio, sem tirar o `1A`); o
+  retorno 400 do Santander e do Bradesco devolve um título a menos por registro complementar.
 - **`RemessaBradesco400Pix` está obsoleta.** O CNAB 400 do Bradesco não tem registro tipo 8 na
   remessa, e o banco recusava o arquivo. A classe passa a gerar o mesmo arquivo que
   `RemessaBradesco400` e avisa com `DeprecationWarning`.
@@ -27,7 +30,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamen
 - **Retorno 400 do Bradesco e do Santander: registro complementar virava título.** O QR Code
   (registro 4 no Bradesco, 2 no Santander), o rateio e o vínculo a ativo eram lidos como mais
   um título. Agora completam o título anterior: chave ou URL do QR Code em `codigo_chave_dict`
-  e `txid`. No Santander, esses dois campos deixam de vir preenchidos com dados do tipo 1.
+  e `txid`. No Santander, os campos PIX deixam de vir preenchidos com dados do tipo 1.
 
 ## [1.1.3] - 2026-12-14
 
