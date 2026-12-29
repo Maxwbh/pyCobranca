@@ -16,7 +16,8 @@ CNAB e PIX variam por banco, e a matriz mostra exatamente onde.
 
 - ✅ implementado e coberto por teste
 - — não implementado
-- **PIX** = Bolepix (QR no boleto e segmento PIX na remessa)
+- **PIX** = Bolepix (QR no boleto e segmento PIX na remessa). No **Bradesco**, só o QR no boleto:
+  o CNAB 400 do banco não tem registro PIX na remessa, e o QR Code volta no retorno
 - **Retorno** = o banco tem layout de retorno próprio; sem ele o parser recorre a um layout
   genérico, que lê o arquivo mas pode divergir em campos específicos do banco
 

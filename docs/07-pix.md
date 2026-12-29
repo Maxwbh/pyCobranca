@@ -115,6 +115,11 @@ O payload vai para o QR **exatamente como veio** — reescrevê-lo imprimiria um
 não reconhece. `pix_copia_cola` tem precedência sobre `pix_chave`, e funciona em **qualquer**
 banco: `suporta_pix` restringe a geração local, não o que o banco produziu.
 
+No retorno CNAB 400 do **Bradesco** e do **Santander**, o que volta não é o copia-e-cola: é a
+chave ou a URL do QR Code e o `txid`, em `codigo_chave_dict` e `txid` do título. A biblioteca
+não monta o BR Code dinâmico a partir da URL — `PixPayload` só gera o estático, com a chave —,
+então o copia-e-cola para `pix_copia_cola` vem do banco.
+
 ## Componentes
 
 ```
@@ -183,7 +188,8 @@ pdf = render_boleto_pdf(ctx, modelo="moderno")  # QR real na ficha
 
 Na remessa, os bancos com PIX exigem informações adicionais (ex.: segmento específico ou campos
 no segmento R do CNAB 240). O subsistema CNAB inclui esses campos quando o boleto carrega dados
-de PIX e o banco está em `Bancos.com_pix()`.
+de PIX e a remessa é uma das classes `Remessa*Pix` — menos no Bradesco, cujo layout não tem
+registro PIX na remessa (ver abaixo).
 
 ## Bancos com PIX
 

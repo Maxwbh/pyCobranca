@@ -74,7 +74,9 @@ O arquivo CNAB sai pronto para o banco, com três transformações já aplicadas
 - **Acentos normalizados.** `JOSÉ AÇÚCAR & CIA` vira `JOSE ACUCAR  CIA`; `Rua São João` vira
   `RUA SAO JOAO`. A saída é **ASCII puro** — não há byte acima de 127 para o banco recusar.
 - **Caixa alta** nos campos de texto.
-- **Terminação CRLF** (`\r\n`), inclusive na última linha, como o padrão FEBRABAN espera.
+- **Terminação CRLF** (`\r\n`), inclusive na última linha, como o padrão FEBRABAN espera. No
+  CNAB 400 do **Bradesco**, o arquivo fecha ainda com o finalizador `1A` (`\x1a`) depois do
+  trailer, como o manual do banco pede — grave-o junto.
 
 Como `gera_arquivo()` devolve `str` já com `\r\n`, grave em modo binário ou desligue a tradução
 de fim de linha — caso contrário o Windows duplica o `\r`:
