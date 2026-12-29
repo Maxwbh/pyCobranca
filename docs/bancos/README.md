@@ -84,7 +84,7 @@ que cada fixture prova, sem arredondar:
 | CrediSIS (097) | ✅ | — | invariante | Nosso número de 6 posições — passar 8 é recusado |
 | Caixa (104) | — | ✅ | paridade | Layout SIGCB |
 | Unicred (136) | ✅ | ✅ | paridade | 240 reaproveita o layout Sicredi |
-| Bradesco (237) | ✅ | — | paridade | DV do nosso número base 7 (restos 1→"P", 0→"0") |
+| Bradesco (237) | ✅ | — | manual | DV do nosso número base 7 (restos 1→"P", 0→"0"); finalizador `1A` depois do trailer |
 | C6 (336) | ✅ | — | paridade | DV do nosso número módulo 11 base 7; carteiras 10/20 |
 | Itaú (341) | ✅ | — | paridade | Código da carteira `I`/`U`/`1`/`E` |
 | Safra (422) | ✅ | — | manual | Multa gravada **dentro** do campo de abatimento (206–218) |

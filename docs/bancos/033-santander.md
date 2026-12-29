@@ -125,3 +125,15 @@ fatores 2..9, `{10: 0, 11: 0}`.
 CNAB 400 conforme o H7800 v2.38 (out/2026), nota 31; CNAB 240 conforme o H7815 v8.5 (fev/2026),
 notas 40-A e 40-C. No 240 o mapa é `LAYOUTS_240["033"]`, em
 [`cnab240.py`](../../pycobranca/cnab/retorno/cnab240.py). Fonte e seção em [`fontes-oficiais.md`](fontes-oficiais.md#motivo-da-ocorrencia-no-retorno-cnab-conferencia-de-14122026).
+
+## Retorno CNAB 400 — registros 2 e 3
+
+O retorno 400 tem os registros 0, 1, 2 (dados do QR Code), 3 (vínculo a ativo financeiro) e 9
+(H7800 v2.38). Os registros 2 e 3 completam o título do tipo 1 logo antes deles e **não viram
+título**. Do registro 2 saem, para aquele título:
+
+| Campo | Posições |
+|---|:--:|
+| `tipo_chave_dict` | 002 |
+| `codigo_chave_dict` — chave DICT ou URL gerada | 003–079 |
+| `txid` | 080–114 |

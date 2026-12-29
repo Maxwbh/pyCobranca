@@ -192,6 +192,11 @@ implementado** — registro tipo 8 no 400, segmento Y-03 no 240. São eles que l
 `txid` ao banco, para que ele registre a cobrança e gere o QR vinculado. Consultável em
 `Bancos.com_pix()`; hoje: Banco do Brasil, Santander, Caixa, Bradesco, C6, Itaú e Sicoob.
 
+O **Bradesco** é a exceção: continua em `Bancos.com_pix()`, para que o boleto siga gerando o QR
+local, mas o CNAB 400 do banco **não tem registro PIX na remessa** — o manual traz os registros 0, 1, 2,
+3, 6, 7 e 9, e a chave fica vinculada no convênio; o QR Code volta no retorno, no registro 4. `RemessaBradesco400Pix` está obsoleta e gera o
+mesmo arquivo que `RemessaBradesco400`.
+
 Nos demais bancos a ausência é de **segmento no layout**, não de capacidade PIX da instituição.
 Fechar essa lacuna exige, por banco, o manual definindo o segmento — o mesmo critério de
 [15 — Novo banco](15-novo-banco.md). E, em qualquer banco, `pix_copia_cola` já funciona: se você

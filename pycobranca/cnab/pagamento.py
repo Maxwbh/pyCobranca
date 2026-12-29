@@ -82,15 +82,21 @@ class Pagamento:
         if self.data_emissao is None:
             self.data_emissao = date.today()
 
-    def validar(self) -> None:
+    def validar(self, *, exige_nosso_numero: bool = True) -> None:
         """Regras de geração da remessa CNAB (campos e coerência de encargos).
 
         Levanta :class:`BoletoInvalido` com a lista **estruturada** de erros
         (``.erros``) — pronta para uma camada REST mapear cada item.
+
+        Args:
+            exige_nosso_numero: ``False`` só onde o layout deixa o banco
+                atribuir o nosso número (Bradesco 400 com
+                ``banco_emite_boleto=True``).
         """
         erros: list[str] = []
+        if exige_nosso_numero and not self.nosso_numero:
+            erros.append("campo obrigatório ausente: nosso_numero")
         for campo in (
-            "nosso_numero",
             "documento_sacado",
             "nome_sacado",
             "endereco_sacado",
@@ -271,8 +277,8 @@ class PagamentoPix(Pagamento):
     valor_minimo_pix: float = 100.0
     percentual_minimo_pix: float = 100.0
 
-    def validar(self) -> None:
-        super().validar()
+    def validar(self, *, exige_nosso_numero: bool = True) -> None:
+        super().validar(exige_nosso_numero=exige_nosso_numero)
         if not self.codigo_chave_dict:
             raise BoletoInvalido("pagamento PIX incompleto: codigo_chave_dict")
         if self.tipo_chave_dict not in self.TIPOS_CHAVE_DICT:

@@ -25,7 +25,8 @@ FIXTURES = Path(__file__).parent / "fixtures" / "retorno"
 CASOS = [
     ("CNAB400ITAU.RET", "400", "341", 52),
     ("CNAB400BRADESCO.RET", "400", "237", 6),
-    ("CNAB400SANTANDER.RET", "400", "033", 53),
+    # 52 detalhes tipo 1; o registro 2 (QR Code) completa o título anterior
+    ("CNAB400SANTANDER.RET", "400", "033", 52),
     ("CNAB400BANRISUL.RET", "400", "041", 1),
     ("CNAB400BANCONORDESTE.RET", "400", "004", 1),
     ("CNAB400CREDISIS.RET", "400", "097", 1),

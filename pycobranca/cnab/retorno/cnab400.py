@@ -14,7 +14,12 @@ from ...core.dv import modulo11_flex
 from ...exceptions import LayoutGenerico
 from .base import RegistroRetorno, extrai_campo, transforma_motivo
 
-__all__ = ["parse_cnab400", "banco_do_arquivo_400", "LAYOUTS_400"]
+__all__ = [
+    "parse_cnab400",
+    "banco_do_arquivo_400",
+    "LAYOUTS_400",
+    "REGISTROS_COMPLEMENTARES_400",
+]
 
 # Mapa posicional por banco: {atributo: (inicio, fim)} com faixas inclusivas.
 # ``motivo_ocorrencia`` recebe uma tupla extra (inicio, fim, modo).
@@ -218,14 +223,11 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
         "outros_recebimento": (279, 291),
         "sequencial": (394, 399),
     },
-    # Santander (inclui campos PIX) — motivo conferido com o H7800, "Layout de Cobrança
-    # 353/400 posições", v2.38 (out/2026) e v2.33 (jun/2024), nota 31. Demais campos não
-    # conferidos.
+    # Santander — motivo conferido com o H7800, "Layout de Cobrança 353/400 posições",
+    # v2.38 (out/2026) e v2.33 (jun/2024), nota 31. Demais campos não conferidos. Os
+    # campos PIX vêm do registro 2, não daqui: ver ``REGISTROS_COMPLEMENTARES_400``.
     "033": {
         "codigo_registro": (0, 0),
-        "tipo_chave_dict": (1, 1),
-        "codigo_chave_dict": (2, 78),
-        "txid": (79, 113),
         "agencia_com_dv": (17, 20),
         "cedente_com_dv": (23, 28),
         "nosso_numero": (62, 69),
@@ -391,6 +393,32 @@ LAYOUTS_400: dict[str, dict[str, tuple]] = {
 }
 
 
+#: Registros que **completam** o título do tipo 1 logo antes deles — tipo do
+#: registro → campos que ele traz para aquele título (vazio: só é pulado). Sem
+#: isto, cada um viraria um título a mais, lido com o mapa do tipo 1.
+REGISTROS_COMPLEMENTARES_400: dict[str, dict[str, dict[str, tuple[int, int]]]] = {
+    # Bradesco — "Manual de Procedimentos Operacionais para Troca de Arquivos",
+    # versão Março/2023: retorno com os registros 0, 1, 3, 4 e 9.
+    "237": {
+        "3": {},  # rateio de crédito
+        "4": {  # QR Code
+            "codigo_chave_dict": (28, 104),  # 029–105 chave Pix / URL do QR Code
+            "txid": (105, 139),  # 106–140
+        },
+    },
+    # Santander — H7800, "Layout de Cobrança 353/400 posições", v2.38: retorno com
+    # os registros 0, 1, 2, 3 e 9.
+    "033": {
+        "2": {  # dados do QR Code (PIX)
+            "tipo_chave_dict": (1, 1),  # 002
+            "codigo_chave_dict": (2, 78),  # 003–079 chave DICT / URL gerada
+            "txid": (79, 113),  # 080–114
+        },
+        "3": {},  # vínculo a ativo financeiro
+    },
+}
+
+
 def banco_do_arquivo_400(primeira_linha: str) -> str:
     """Código do banco no header do retorno CNAB 400 (posições 76–78)."""
     return primeira_linha[76:79]
@@ -409,11 +437,18 @@ def parse_cnab400(linhas: list[str], codigo_banco: str) -> list[RegistroRetorno]
             LayoutGenerico,
             stacklevel=2,
         )
-    registros = []
+    complementares = REGISTROS_COMPLEMENTARES_400.get(codigo_banco, {})
+    registros: list[RegistroRetorno] = []
     for linha in linhas[1:]:  # ignora o header (except: [1])
         if not linha.strip():
             continue
         if linha[0] == "9":  # ignora o trailer: registro de controle, não é título
+            continue
+        if linha[0] in complementares:
+            # Completa o título anterior; um complemento sem título antes é órfão.
+            if registros:
+                for attr, faixa in complementares[linha[0]].items():
+                    setattr(registros[-1], attr, extrai_campo(linha, faixa))
             continue
         registro = RegistroRetorno()
         faixa_ocorrencia = layout.get("codigo_ocorrencia")

@@ -474,7 +474,7 @@ errado vira título rejeitado. Por isso a verificação tem **três camadas inde
 |---|---|
 | **Paridade com a [BrCobrança](https://github.com/kivanio/brcobranca)** (Ruby) | Para **18 dos 19 bancos**, código de barras, linha digitável e nosso número foram gerados pela BrCobrança com os mesmos dados de entrada e conferidos campo a campo. O Inter (077) não existe nessa nem em outra implementação aberta: a saída dele vem do manual do próprio banco, e a verificação independente é a camada seguinte. |
 | **Verificador FEBRABAN independente** | Um validador que **não usa o código do núcleo** confere DV geral (módulo 11), os três DVs de campo (módulo 10), o round-trip linha ↔ barras, fator de vencimento, valor, banco e moeda. |
-| **Remessa byte a byte** | **28 fixtures** de remessa (18 em CNAB 400, 10 em CNAB 240, 17 bancos) comparadas **byte a byte** — inalteradas através de todas as refatorações do projeto. |
+| **Remessa byte a byte** | **27 fixtures** de remessa (17 em CNAB 400, 10 em CNAB 240, 17 bancos) comparadas **byte a byte** — inalteradas através de todas as refatorações do projeto. |
 
 **346 testes** rodando em Python 3.12, 3.13 e 3.14 a cada push. Reproduza em 3 comandos:
 

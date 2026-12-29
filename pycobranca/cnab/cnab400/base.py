@@ -74,6 +74,9 @@ class RemessaCnab400Base:
     #: no lugar — ou ``""`` quando o layout não tem campo de carteira nenhum.
     #: ``None`` (o padrão) significa que este layout usa ``carteira``.
     campo_de_carteira: ClassVar[str | None] = None
+    #: Caractere depois do ``CRLF`` do trailer, quando o manual pede um
+    #: finalizador de arquivo — o Bradesco pede ``1A`` (``"\x1a"``).
+    finalizador_arquivo: ClassVar[str] = ""
 
     def validar(self) -> None:
         if not self.pagamentos:
@@ -105,4 +108,4 @@ class RemessaCnab400Base:
         confere_tamanhos(linhas, self.tamanho_registro)
         conteudo = "\n".join(linhas)
         conteudo = remover_acentos(conteudo).upper() + "\n"
-        return conteudo.replace("\n", "\r\n")
+        return conteudo.replace("\n", "\r\n") + self.finalizador_arquivo

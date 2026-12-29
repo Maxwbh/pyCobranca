@@ -170,7 +170,9 @@ def _tamanhos_aceitos(remessa) -> tuple[int, ...]:
 
 
 def _linhas(remessa) -> list[str]:
-    return remessa.gera_arquivo().replace("\r\n", "\n").rstrip("\n").split("\n")
+    finalizador = getattr(remessa, "finalizador_arquivo", "")  # só o 400 tem
+    conteudo = remessa.gera_arquivo().removesuffix(finalizador)
+    return conteudo.replace("\r\n", "\n").rstrip("\n").split("\n")
 
 
 @pytest.mark.parametrize("chave", sorted(_todas_as_remessas()))

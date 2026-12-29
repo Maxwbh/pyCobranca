@@ -32,8 +32,11 @@ empresa e banco. A PyCobrança implementa os **dois layouts** de uso geral na co
 > [`docs/bancos/`](bancos/README.md).
 >
 > **Bolepix na remessa:** com um `PagamentoPix`, a remessa acrescenta o **registro tipo 8**
-> (CNAB 400: Itaú, Bradesco, C6, Santander) ou o **segmento Y-03** (CNAB 240: Banco do Brasil,
-> Caixa, Sicoob) após cada título — classes `Remessa*Pix`, validadas byte a byte.
+> (CNAB 400: Itaú, C6, Santander) ou o **segmento Y-03** (CNAB 240: Banco do Brasil,
+> Caixa, Sicoob) após cada título — classes `Remessa*Pix`, validadas byte a byte. O CNAB 400 do
+> **Bradesco** não tem registro PIX na remessa (o manual traz os registros 0, 1, 2, 3, 6, 7 e 9; o QR Code volta no retorno, registro 4): a chave
+> fica no convênio com o banco, e `RemessaBradesco400Pix` está obsoleta — gera o mesmo arquivo
+> que `RemessaBradesco400` e avisa com `DeprecationWarning`.
 
 ## CNAB 240 ou 400: qual a diferença?
 
@@ -42,7 +45,7 @@ empresa e banco. A PyCobrança implementa os **dois layouts** de uso geral na co
 | Tamanho da linha | 240 posições | 400 posições |
 | Organização | em **lotes**: header de arquivo, header de lote, segmentos P/Q/R por título, trailers | header (0), **um registro de detalhe por título** (1) e trailer (9), com registros complementares opcionais — o tipo 8 do PIX, o tipo 3 do rateio no Banrisul |
 | Padrão | layout FEBRABAN, mais recente e mais uniforme entre bancos | layout legado definido **por banco**, ainda muito usado |
-| PIX / Bolepix na remessa | **segmento Y-03** (Banco do Brasil, Caixa, Sicoob) | **registro tipo 8** (Itaú, Bradesco, C6, Santander) |
+| PIX / Bolepix na remessa | **segmento Y-03** (Banco do Brasil, Caixa, Sicoob) | **registro tipo 8** (Itaú, C6, Santander) |
 | Retorno | segmentos **T** (dados gerais) e **U** (valores) combinados | um registro de detalhe por título |
 | Na PyCobrança | remessa para 7 bancos | remessa para 14 bancos |
 
@@ -95,6 +98,13 @@ cnab/
 >
 > `Retorno.ler` aceita caminho, `bytes` ou objeto com `.read()`, e detecta o layout pelo tamanho
 > do registro e o banco pelo header.
+>
+> **Registros complementares não viram título.** No Bradesco (registros 3 e 4) e no Santander
+> (registros 2 e 3), o retorno 400 traz, depois do tipo 1, registros que completam aquele título:
+> QR Code do Bolepix, rateio de crédito, vínculo a ativo financeiro. O parser não os lê como
+> título; os dados PIX (chave ou URL do QR Code e `txid`) vão para o título anterior, em
+> `codigo_chave_dict` e `txid`. A lista é `REGISTROS_COMPLEMENTARES_400`, com a fonte de cada
+> banco.
 
 ### Layouts declarativos
 
