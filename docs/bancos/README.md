@@ -27,7 +27,7 @@ banco e o **exemplo validado** na validação por vetores de referência.
 | 097 — CrediSIS | [097-credisis.md](097-credisis.md) | "Layout de Cobrança CNAB 400 — CrediSIS" |
 | 104 — Caixa | [104-caixa.md](104-caixa.md) | "Especificações Técnicas Boleto de Cobrança CAIXA" (SIGCB) |
 | 136 — Unicred | [136-unicred.md](136-unicred.md) | "Manual de Cobrança Unicred (CNAB 400/240)" |
-| 237 — Bradesco | [237-bradesco.md](237-bradesco.md) | "Manual Técnico Cobrança Bradesco" (carteiras/nosso número) |
+| 237 — Bradesco | [237-bradesco.md](237-bradesco.md) | "Manual Técnico Cobrança Bradesco" (carteiras/nosso número) · "Manual de Procedimentos Operacionais para Troca de Arquivos" (mar/2023, remessa e retorno 400) |
 | 336 — C6 Bank | [336-c6.md](336-c6.md) | "Cobrança Bancária Padrão CNAB 400 Posições — C6" |
 | 341 — Itaú | [341-itau.md](341-itau.md) | "Manual Técnico de Cobrança Itaú" (DAC/campo livre) |
 | 399 — HSBC (legado) | [399-hsbc.md](399-hsbc.md) | "Layout de Cobrança HSBC" (carteiras CNR/CSB) |
@@ -84,7 +84,7 @@ que cada fixture prova, sem arredondar:
 | CrediSIS (097) | ✅ | — | invariante | Nosso número de 6 posições — passar 8 é recusado |
 | Caixa (104) | — | ✅ | paridade | Layout SIGCB |
 | Unicred (136) | ✅ | ✅ | paridade | 240 reaproveita o layout Sicredi |
-| Bradesco (237) | ✅ | — | paridade | DV do nosso número base 7 (restos 1→"P", 0→"0") |
+| Bradesco (237) | ✅ | — | manual | DV do nosso número base 7 (restos 1→"P", 0→"0"); finalizador `1A` depois do trailer |
 | C6 (336) | ✅ | — | paridade | DV do nosso número módulo 11 base 7; carteiras 10/20 |
 | Itaú (341) | ✅ | — | paridade | Código da carteira `I`/`U`/`1`/`E` |
 | Safra (422) | ✅ | — | manual | Multa gravada **dentro** do campo de abatimento (206–218) |
@@ -120,7 +120,9 @@ testes em [`tests/test_cnab_retorno.py`](../../tests/test_cnab_retorno.py)):
 - **CNAB 400** (8 arquivos): Itaú (341), Bradesco (237), Santander (033, com campos PIX), Banrisul
   (041), Banco do Nordeste (004), CrediSIS (097), BRB (070) e Banco do Brasil (001). O do Banco do
   Brasil se chama `CNAB400UNICRED.RET`: é um retorno do BB de uma central Unicred, com `001` no
-  header, e é lido com o mapa do BB — o mapa do Unicred (136) não tem arquivo de retorno.
+  header, e é lido com o mapa do BB — o mapa do Unicred (136) não tem arquivo de retorno. O do
+  Santander diverge da referência num ponto, a favor do manual: o registro 2 (QR Code) não vira
+  título, e os dados PIX dele vão para o título anterior — 52 títulos, não 53.
 - **CNAB 240** (3 arquivos): Santander (033), Ailos (085) e Sicoob (756) — combinação dos segmentos
   **T** (dados gerais) e **U** (valores).
 

@@ -169,14 +169,16 @@ acrescentam o segmento PIX):
 - **400:** `RemessaItau400`, `RemessaBradesco400`, `RemessaBancoBrasil400`, `RemessaSantander400`,
   `RemessaSicoob400`, `RemessaUnicred400`, `RemessaBanrisul400`, `RemessaBancoNordeste400`,
   `RemessaBancoBrasilia400`, `RemessaCitibank400`, `RemessaCredisis400`, `RemessaBancoC6_400`,
-  `RemessaInter400`, `RemessaSafra400` — com PIX: Itaú, Bradesco, Santander e C6.
+  `RemessaInter400`, `RemessaSafra400` — com PIX: Itaú, Santander e C6.
+  `RemessaBradesco400Pix` segue importável, mas está obsoleta: o layout do Bradesco não tem
+  registro PIX na remessa, e ela gera o mesmo arquivo que `RemessaBradesco400`.
 - **240:** `RemessaAilos240`, `RemessaBancoBrasil240`, `RemessaCaixa240`, `RemessaSantander240`,
   `RemessaSicoob240`, `RemessaSicredi240`, `RemessaUnicred240`
   — com PIX: Banco do Brasil, Caixa e Sicoob.
 
 | Chamada | Devolve |
 |---|---|
-| `remessa.gera_arquivo()` | `str` — arquivo inteiro, ASCII, com `\r\n` |
+| `remessa.gera_arquivo()` | `str` — arquivo inteiro, ASCII, com `\r\n` (no Bradesco 400, seguido do finalizador `\x1a`) |
 | `remessa.validar()` | — levanta `BoletoInvalido` |
 | `remessa.monta_header()` / `monta_detalhe(p)` / `monta_trailer()` | `str` — registro a registro |
 

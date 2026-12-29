@@ -2,10 +2,14 @@
 
 O registro tipo 8 (Bolepix) é gerado após o detalhe de cada título quando o
 pagamento é um :class:`~pycobranca.cnab.pagamento.PagamentoPix`. As classes
-``*Pix`` combinam a remessa do banco com este mixin.
+``*Pix`` combinam a remessa do banco com este mixin — menos a do Bradesco, cujo
+layout não tem registro PIX na remessa (ver :class:`RemessaBradesco400Pix`).
 """
 
 from __future__ import annotations
+
+import warnings
+from dataclasses import dataclass
 
 from ..pagamento import PagamentoPix
 from .banco_c6 import RemessaBancoC6_400
@@ -57,8 +61,28 @@ class RemessaItau400Pix(PixMixinCnab400, RemessaItau400):
     """Itaú (341) com Bolepix (registro tipo 8)."""
 
 
-class RemessaBradesco400Pix(PixMixinCnab400, RemessaBradesco400):
-    """Bradesco (237) com Bolepix (registro tipo 8)."""
+@dataclass
+class RemessaBradesco400Pix(RemessaBradesco400):
+    """Bradesco (237) — **obsoleta**: o layout do banco não tem registro tipo 8.
+
+    A remessa do manual ("Manual de Procedimentos Operacionais para Troca de
+    Arquivos — Cobrança Bradesco", versão Março/2023) tem os registros 0, 1, 2,
+    3, 6, 7 e 9, e o validador do banco recusa a linha que começa com ``8``. A
+    chave PIX fica vinculada no convênio com o banco, e o QR Code volta no
+    retorno (registro 4), não na remessa. Esta classe gera exatamente o que
+    :class:`RemessaBradesco400` gera — chave DICT e ``txid`` do
+    ``PagamentoPix`` não vão para o arquivo — e avisa com
+    :class:`DeprecationWarning`. Use :class:`RemessaBradesco400`.
+    """
+
+    def __post_init__(self) -> None:
+        warnings.warn(
+            "RemessaBradesco400Pix está obsoleta: o CNAB 400 do Bradesco não tem "
+            "registro tipo 8 na remessa, e a chave PIX fica no convênio com o banco. "
+            "O arquivo sai igual ao de RemessaBradesco400; use essa classe.",
+            DeprecationWarning,
+            stacklevel=3,
+        )
 
 
 class RemessaBancoC6_400Pix(PixMixinCnab400, RemessaBancoC6_400):

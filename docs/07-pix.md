@@ -115,6 +115,11 @@ O payload vai para o QR **exatamente como veio** — reescrevê-lo imprimiria um
 não reconhece. `pix_copia_cola` tem precedência sobre `pix_chave`, e funciona em **qualquer**
 banco: `suporta_pix` restringe a geração local, não o que o banco produziu.
 
+No retorno CNAB 400 do **Bradesco** e do **Santander**, o que volta não é o copia-e-cola: é a
+chave ou a URL do QR Code e o `txid`, em `codigo_chave_dict` e `txid` do título. A biblioteca
+não monta o BR Code dinâmico a partir da URL — `PixPayload` só gera o estático, com a chave —,
+então o copia-e-cola para `pix_copia_cola` vem do banco.
+
 ## Componentes
 
 ```
@@ -183,7 +188,8 @@ pdf = render_boleto_pdf(ctx, modelo="moderno")  # QR real na ficha
 
 Na remessa, os bancos com PIX exigem informações adicionais (ex.: segmento específico ou campos
 no segmento R do CNAB 240). O subsistema CNAB inclui esses campos quando o boleto carrega dados
-de PIX e o banco está em `Bancos.com_pix()`.
+de PIX e a remessa é uma das classes `Remessa*Pix` — menos no Bradesco, cujo layout não tem
+registro PIX na remessa (ver abaixo).
 
 ## Bancos com PIX
 
@@ -191,6 +197,11 @@ de PIX e o banco está em `Bancos.com_pix()`.
 implementado** — registro tipo 8 no 400, segmento Y-03 no 240. São eles que levam a chave DICT e o
 `txid` ao banco, para que ele registre a cobrança e gere o QR vinculado. Consultável em
 `Bancos.com_pix()`; hoje: Banco do Brasil, Santander, Caixa, Bradesco, C6, Itaú e Sicoob.
+
+O **Bradesco** é a exceção: continua em `Bancos.com_pix()`, para que o boleto siga gerando o QR
+local, mas o CNAB 400 do banco **não tem registro PIX na remessa** — o manual traz os registros 0, 1, 2,
+3, 6, 7 e 9, e a chave fica vinculada no convênio; o QR Code volta no retorno, no registro 4. `RemessaBradesco400Pix` está obsoleta e gera o
+mesmo arquivo que `RemessaBradesco400`.
 
 Nos demais bancos a ausência é de **segmento no layout**, não de capacidade PIX da instituição.
 Fechar essa lacuna exige, por banco, o manual definindo o segmento — o mesmo critério de

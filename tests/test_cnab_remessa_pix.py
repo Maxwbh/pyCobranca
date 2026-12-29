@@ -4,6 +4,10 @@ CNAB 400 acrescenta o **registro tipo 8** e CNAB 240 o **segmento Y-03** após o
 detalhe/segmentos de cada título ``PagamentoPix``. As fixtures foram geradas
 por uma implementação de referência com os mesmos dados.
 
+O Bradesco saiu desta lista: o CNAB 400 do banco não tem registro tipo 8 na
+remessa, e ``RemessaBradesco400Pix`` gera o mesmo arquivo que
+``RemessaBradesco400`` — ver ``tests/test_remessa_bradesco400.py``.
+
 Divergência arbitrada pela FEBRABAN (CNAB 240 com PIX): a **quantidade de
 registros do arquivo** no trailer de arquivo conta **todos** os registros físicos
 (tipos 0/1/3/5/9), incluindo os segmentos Y. A implementação de referência omitia
@@ -23,7 +27,6 @@ from pycobranca.cnab import (
     PagamentoPix,
     RemessaBancoBrasil240Pix,
     RemessaBancoC6_400Pix,
-    RemessaBradesco400Pix,
     RemessaCaixa240Pix,
     RemessaItau400Pix,
     RemessaSantander400Pix,
@@ -88,16 +91,6 @@ def _remessas():
             conta_corrente="12345",
             digito_conta="7",
             carteira="109",
-            **_C400,
-        ),
-        ("cnab400", "bradesco"): RemessaBradesco400Pix(
-            pagamentos=_pagamentos(),
-            agencia="1234",
-            conta_corrente="56789",
-            digito_conta="0",
-            carteira="06",
-            codigo_empresa="4587",
-            sequencial_remessa="1",
             **_C400,
         ),
         ("cnab400", "banco_c6"): RemessaBancoC6_400Pix(

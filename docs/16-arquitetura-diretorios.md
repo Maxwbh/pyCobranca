@@ -86,6 +86,7 @@ pycobranca/
 │   ├── cnab400/
 │   │   ├── base.py             RemessaCnab400Base — header/detalhe/trailer, gera_arquivo()
 │   │   ├── pix.py              PixMixinCnab400 (registro tipo 8) + Remessa*400Pix
+│   │   │                       (a do Bradesco, obsoleta, sem tipo 8)
 │   │   └── <banco>.py          14 bancos: itau, bradesco, banco_brasil, santander, sicoob,
 │   │                           unicred, banrisul, banco_nordeste, banco_brasilia, citibank,
 │   │                           credisis, banco_c6, inter, safra
