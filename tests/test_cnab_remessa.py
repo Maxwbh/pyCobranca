@@ -28,6 +28,13 @@ a referência preenchia com zeros à esquerda. Onde manual e referência discord
 manual — então ``remessa_sicoob_cnab400.rem`` foi regerada, e a diferença é **só naquelas dez
 posições** (20 bytes, nos dois registros de detalhe; nada mais se moveu). Quem confere agora
 é ``test_remessa_sicoob_posicoes_do_layout_oficial``, campo a campo contra a planilha.
+
+**Exceção de procedência — Bradesco (237).** A fixture era vetor de paridade e **deixou de
+ser** em dois pontos, os dois de arquivo que o banco recusava: o endereço do segundo título
+(posições 277–314 do registro sequencial 3), que a referência cortava no meio do número, e o
+byte ``1A`` depois do trailer, finalizador que o manual de março/2023 pede e a referência não
+gravava. Nada mais se moveu. Quem confere agora é ``tests/test_remessa_bradesco400.py``,
+contra o manual.
 """
 
 from __future__ import annotations
@@ -980,7 +987,8 @@ def test_o_sicoob_400_nao_aceita_mais_tipo_de_formulario() -> None:
 def test_toda_remessa_400_produz_registros_de_400_posicoes() -> None:
     """O BRB é a única exceção, e por um motivo documentado: header DCB de 39."""
     for nome, remessa in _remessas_400().items():
-        linhas = remessa.gera_arquivo().replace("\r\n", "\n").rstrip("\n").split("\n")
+        conteudo = remessa.gera_arquivo().removesuffix(remessa.finalizador_arquivo)
+        linhas = conteudo.replace("\r\n", "\n").rstrip("\n").split("\n")
         comprimentos = sorted({len(linha) for linha in linhas})
         esperado = [39, 400] if nome == "banco_brasilia" else [400]
         assert comprimentos == esperado, f"{nome}: {comprimentos}"

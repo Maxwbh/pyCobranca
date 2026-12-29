@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 
 from pycobranca.cnab.retorno import Retorno
+from pycobranca.cnab.retorno.cnab400 import REGISTROS_COMPLEMENTARES_400
 
 FIXTURES = Path(__file__).parent / "fixtures" / "retorno"
 ARQUIVOS = sorted(Path(p).name for p in glob.glob(str(FIXTURES / "*.RET")))
@@ -70,6 +71,9 @@ def test_retorno_estrutura_e_parser(nome: str) -> None:
 
     if "CNAB400" in nome:
         detalhes = _valida_estrutura_400(linhas)
+        # Registro complementar (QR Code, rateio…) completa o título de antes, não é título.
+        complementares = REGISTROS_COMPLEMENTARES_400.get(retorno.codigo_banco, {})
+        detalhes = [linha for linha in detalhes if linha[0] not in complementares]
         # 2) contagem: um registro por linha de detalhe (header e trailer fora)
         assert len(registros) == len(detalhes), (
             f"{nome}: {len(registros)} registros ≠ {len(detalhes)} linhas de detalhe"

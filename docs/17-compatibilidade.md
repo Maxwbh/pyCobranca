@@ -94,11 +94,11 @@ externo — que prova concordância, não correção.
 ## 3. Remessa CNAB byte a byte
 
 A remessa é onde o risco é maior: posição fixa, sem tolerância. A suíte compara o arquivo gerado
-com **28 fixtures**, **byte a byte**:
+com **27 fixtures**, **byte a byte**:
 
 | Layout | Fixtures |
 |---|---|
-| CNAB 400 | 18 |
+| CNAB 400 | 17 |
 | CNAB 240 | 10 |
 
 Cobrindo 17 bancos — Ailos, Banco do Brasil, BRB/Brasília, C6, Banco do Nordeste, Banrisul,
@@ -110,7 +110,8 @@ incluindo as variantes **com segmento PIX**.
 confere a saída é um teste que afirma cada campo na posição documentada pelo manual. As de Banco
 do Nordeste, CrediSIS, BRB e Santander 240 **perderam a paridade**: a referência estourava o
 registro junto, e quem confere agora é o invariante do formato. A do Sicoob 400 também, por
-divergir do layout oficial em dez posições. A procedência de cada uma está em
+divergir do layout oficial em dez posições, e a do Bradesco 400, onde o banco recusava o arquivo
+da referência (endereço cortado no meio do número e quebra de linha depois do trailer). A procedência de cada uma está em
 [`docs/bancos/`](bancos/README.md).
 
 A remessa do Inter tem ainda uma verificação que as outras não têm: o arquivo foi submetido ao

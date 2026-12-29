@@ -2,6 +2,33 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- **Bradesco 400: `banco_emite_boleto`** grava `1` na posição 093 — o banco emite o boleto e, com
+  o nosso número vazio ou zerado, atribui um (071–082 zerados). O padrão continua `2`.
+
+### Alterado
+
+- **`RemessaBradesco400Pix` está obsoleta.** O CNAB 400 do Bradesco não tem registro tipo 8 na
+  remessa, e o banco recusava o arquivo. A classe passa a gerar o mesmo arquivo que
+  `RemessaBradesco400` e avisa com `DeprecationWarning`.
+
+### Corrigido
+
+- **Bradesco 400: faltava o finalizador de arquivo.** O manual pede `0D0A` no fim de cada
+  registro e `1A` depois do trailer; sem o `1A`, o Net Empresa lia uma linha vazia no fim e
+  recusava a remessa. O arquivo agora fecha com `1A`.
+- **Bradesco 400: o endereço longo perdia o número.** O logradouro era cortado em 20 posições e
+  cidade e UF saíam sem separador. O logradouro sai inteiro; quando não cabe, encurta a cidade.
+- **Bradesco 400: nosso número zerado com a empresa emitindo** gerava um arquivo que o banco
+  recusa. Agora é recusado antes, com `BoletoInvalido`.
+- **Retorno 400 do Bradesco e do Santander: registro complementar virava título.** O QR Code
+  (registro 4 no Bradesco, 2 no Santander), o rateio e o vínculo a ativo eram lidos como mais
+  um título. Agora completam o título anterior: chave ou URL do QR Code em `codigo_chave_dict`
+  e `txid`. No Santander, esses dois campos deixam de vir preenchidos com dados do tipo 1.
+
 ## [1.1.3] - 2026-12-14
 
 ### Adicionado

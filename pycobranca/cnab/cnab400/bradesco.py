@@ -1,21 +1,68 @@
-"""Remessa CNAB 400 — Bradesco (237), porta fiel de ``Remessa::Cnab400::Bradesco``."""
+"""Remessa CNAB 400 — Bradesco (237).
+
+Partiu de ``Remessa::Cnab400::Bradesco``; onde o manual do banco ("Manual de
+Procedimentos Operacionais para Troca de Arquivos — Cobrança Bradesco", versão
+Março/2023) e essa porta discordam, vale o manual:
+
+- 093, condição de emissão: ``2`` por padrão; ``1`` com ``banco_emite_boleto``.
+- 275–314, endereço completo: o logradouro sai inteiro; a cidade é que encurta.
+- Fim do arquivo: ``0D0A`` no fim de cada registro, inclusive o trailer, e o
+  finalizador ``1A`` depois dele ("Formatação do Arquivo", plataforma baixa).
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 from ...core.documentos import so_alfanumerico, so_digitos
 from ...core.dv import modulo11_flex
-from ..formatacao import format_size
+from ...exceptions import BoletoInvalido
+from ..formatacao import avisa_carteira_ignorada, format_size
 from ..pagamento import Pagamento
 from .base import RemessaCnab400Base
 
 __all__ = ["RemessaBradesco400"]
 
 
+#: Largura do "Endereço Completo" (275–314).
+_TAMANHO_ENDERECO = 40
+
+
 @dataclass
 class RemessaBradesco400(RemessaCnab400Base):
     codigo_empresa: str = ""
+    #: Posição 093. ``False`` (padrão) grava ``2``: a empresa emite o boleto e
+    #: o nosso número é obrigatório. ``True`` grava ``1``: o banco emite e,
+    #: com o nosso número vazio ou zerado, cria um — 071–082 saem zerados.
+    banco_emite_boleto: bool = False
+
+    finalizador_arquivo: ClassVar[str] = "\x1a"
+
+    def validar(self) -> None:
+        if not self.pagamentos:
+            raise BoletoInvalido("remessa sem pagamentos")
+        avisa_carteira_ignorada(self)
+        for pagamento in self.pagamentos:
+            self._valida_pagamento(pagamento)
+
+    def _valida_pagamento(self, pagamento: Pagamento) -> None:
+        pagamento.validar(exige_nosso_numero=not self.banco_emite_boleto)
+        if not self.banco_emite_boleto and self._nosso_numero_vazio(pagamento):
+            # Quem emite o boleto precisa do nosso número para o código de
+            # barras. O manual de 2023 só deixa o banco criá-lo aqui se o
+            # cadastro for "emissão cliente", e o validador do banco recusa
+            # ("Para emissão do boleto pela empresa, obrigatório informar
+            # nosso número") — então a recusa vem antes do arquivo.
+            raise BoletoInvalido(
+                "nosso_numero zerado: com a empresa emitindo o boleto (posição 093 = 2) "
+                "o boleto precisa do nosso número; para o banco atribuir, use "
+                "banco_emite_boleto=True"
+            )
+
+    @staticmethod
+    def _nosso_numero_vazio(pagamento: Pagamento) -> bool:
+        return not so_digitos(pagamento.nosso_numero or "").strip("0")
 
     def cod_banco(self) -> str:
         return "237"
@@ -50,17 +97,33 @@ class RemessaBradesco400(RemessaCnab400Base):
         )
 
     def _endereco_sacado(self, pagamento: Pagamento) -> str:
-        endereco = f"{pagamento.endereco_sacado}, {pagamento.cidade_sacado}/{pagamento.uf_sacado}"
-        if len(endereco) <= 40:
-            return endereco.ljust(40)
-        return format_size(
-            f"{pagamento.endereco_sacado[:20]} {pagamento.cidade_sacado[:15]}"
-            f"/{pagamento.uf_sacado}",
-            40,
+        """``LOGRADOURO, CIDADE/UF`` em 40 posições, sem cortar o logradouro.
+
+        Quando não cabe, quem encurta é a cidade — o CEP (327–334) já a
+        identifica, o número da casa não tem outro lugar. Sem espaço nem para
+        uma letra da cidade, o logradouro ocupa o campo sozinho.
+        """
+        logradouro = " ".join((pagamento.endereco_sacado or "").split())
+        cidade = " ".join((pagamento.cidade_sacado or "").split())
+        uf = (pagamento.uf_sacado or "").strip()
+        endereco = f"{logradouro}, {cidade}/{uf}"
+        if len(endereco) <= _TAMANHO_ENDERECO:
+            return endereco.ljust(_TAMANHO_ENDERECO)
+        espaco_cidade = _TAMANHO_ENDERECO - len(f"{logradouro}, /{uf}")
+        if espaco_cidade < 1:
+            return logradouro[:_TAMANHO_ENDERECO].ljust(_TAMANHO_ENDERECO)
+        return f"{logradouro}, {cidade[:espaco_cidade].rstrip()}/{uf}".ljust(_TAMANHO_ENDERECO)
+
+    def _nosso_numero_com_dv(self, pagamento: Pagamento) -> str:
+        """071–082: nosso número (11) + DV; zerado quando o banco atribui."""
+        if self.banco_emite_boleto and self._nosso_numero_vazio(pagamento):
+            return "0" * 12
+        return so_digitos(pagamento.nosso_numero).rjust(11, "0") + self._digito_nosso_numero(
+            pagamento.nosso_numero
         )
 
     def monta_detalhe(self, pagamento: Pagamento, sequencial: int) -> str:
-        pagamento.validar()
+        self._valida_pagamento(pagamento)
         cep = so_digitos(pagamento.cep_sacado).zfill(8)
         return (
             "1"
@@ -74,10 +137,9 @@ class RemessaBradesco400(RemessaCnab400Base):
             + "0" * 3
             + pagamento.codigo_multa
             + pagamento.formata_percentual_multa()
-            + so_digitos(pagamento.nosso_numero).rjust(11, "0")
-            + self._digito_nosso_numero(pagamento.nosso_numero)
+            + self._nosso_numero_com_dv(pagamento)
             + "0" * 10
-            + "2"
+            + ("1" if self.banco_emite_boleto else "2")
             + "N"
             + " " * 10
             + " "

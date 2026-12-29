@@ -42,7 +42,8 @@ _FEBRABAN = [nome for nome in ARQUIVOS if nome not in _PROPRIETARIOS]
 
 def _linhas(nome: str) -> list[str]:
     bruto = (FIXTURES / nome).read_bytes().decode("latin-1")
-    return [linha for linha in bruto.split("\r\n") if linha]
+    # O Bradesco 400 fecha o arquivo com o finalizador 1A depois do trailer.
+    return [linha for linha in bruto.removesuffix("\x1a").split("\r\n") if linha]
 
 
 def _valida_400(linhas: list[str]) -> None:
